@@ -28,16 +28,27 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<!-- প্রত্যয়নপত্র PDF তৈরির জন্য: পেজটাকে ছবি হিসেবে ক্যাপচার করে PDF বানানো হয় (বাংলা ফন্ট ঠিক রাখার সবচেয়ে সহজ উপায়) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<!-- এক্সেল এক্সপোর্ট/ইমপোর্টের জন্য -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
 body{font-family:'Hind Siliguri','Segoe UI',Arial,sans-serif;background:#F0F4F8;color:#1E293B;min-height:100vh;}
 
 /* HEADER */
-.header{background:linear-gradient(160deg,#0D2561 0%,#1440A0 50%,#1a52c4 100%);color:white;text-align:center;position:relative;overflow:hidden;box-shadow:0 6px 24px rgba(13,37,97,0.5);padding:22px 60px 20px 60px;}
+.header{
+  background-image:
+    radial-gradient(circle, rgba(255,255,255,0.14) 1.3px, transparent 1.5px),
+    linear-gradient(160deg,#0D2561 0%,#1440A0 50%,#1a52c4 100%);
+  background-size: 22px 22px, 100% 100%;
+  color:white;text-align:center;position:relative;overflow:hidden;box-shadow:0 6px 24px rgba(13,37,97,0.5);padding:22px 60px 26px 60px;
+}
 .header h1{font-size:20px;font-weight:800;letter-spacing:0.5px;line-height:1.4;text-shadow:0 2px 8px rgba(0,0,0,0.25);}
 .header h2{font-size:14px;font-weight:500;opacity:0.85;margin-top:5px;}
 .header .program-label{font-size:11.5px;font-weight:600;opacity:0.7;margin-top:4px;letter-spacing:0.3px;}
-.header .subtitle{margin-top:13px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.18);padding:5px 16px;border-radius:20px;}
+.header .subtitle{margin-top:13px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.18);padding:5px 16px;border-radius:20px;position:relative;z-index:2;}
 .header .subtitle::before{content:'👥';font-size:13px;}
 .header::before{content:'';position:absolute;top:-50px;right:-50px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,0.07) 0%,transparent 70%);}
 .header-info-btn{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;background:white;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,0.18);z-index:10;color:#0D2561;}
@@ -55,15 +66,15 @@ body{font-family:'Hind Siliguri','Segoe UI',Arial,sans-serif;background:#F0F4F8;
 .section-label{font-size:11px;color:#94A3B8;margin-bottom:12px;padding-left:4px;font-weight:700;text-transform:uppercase;letter-spacing:1px;}
 
 /* TEACHER BUTTON */
-.teacher-main-btn{display:flex;align-items:center;justify-content:space-between;width:100%;padding:16px;margin-bottom:16px;border-radius:16px;cursor:pointer;border:1.5px solid #0D2561;background:linear-gradient(135deg,#EEF2FF,#E0E7FF);box-shadow:0 4px 12px rgba(13,37,97,0.12);transition:all 0.18s;}
+.teacher-main-btn{display:flex;align-items:center;justify-content:space-between;width:100%;padding:16px;margin-bottom:16px;border-radius:16px;cursor:pointer;border:1.5px solid #0D2561;background:linear-gradient(135deg,#EEF2FF,#E0E7FF);box-shadow:0 4px 12px rgba(13,37,97,0.12);transition:all 0.18s;text-align:left;font-family:inherit;}
 .teacher-main-btn:active{transform:scale(0.98);}
 .teacher-main-btn .left{display:flex;align-items:center;gap:14px;}
-.teacher-icon{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#0D2561,#1440A0);color:white;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 3px 8px rgba(0,0,0,0.2);}
+.teacher-icon{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#0D2561,#1440A0);color:white;display:flex;align-items:center;justify-content:center;font-size:19px;line-height:1;flex-shrink:0;box-shadow:0 3px 8px rgba(0,0,0,0.2);}
 .teacher-main-label{font-weight:700;font-size:15px;color:#0D2561;}
 .teacher-main-sub{font-size:12px;color:#4338CA;margin-top:2px;font-weight:500;}
 
 /* CLASS BUTTONS */
-.class-btn{display:flex;align-items:center;justify-content:space-between;width:100%;padding:14px 16px;margin-bottom:10px;border-radius:16px;cursor:pointer;border:1.5px solid;box-shadow:0 2px 8px rgba(0,0,0,0.04);transition:all 0.18s;background:white;}
+.class-btn{display:flex;align-items:center;justify-content:space-between;width:100%;padding:14px 16px;margin-bottom:10px;border-radius:16px;cursor:pointer;border:1.5px solid;box-shadow:0 2px 8px rgba(0,0,0,0.04);transition:all 0.18s;background:white;text-align:left;font-family:inherit;}
 .class-btn:active{transform:scale(0.98);}
 .class-btn .left{display:flex;align-items:center;gap:14px;}
 .class-icon{width:42px;height:42px;border-radius:12px;color:white;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;flex-shrink:0;box-shadow:0 3px 8px rgba(0,0,0,0.15);}
@@ -249,13 +260,133 @@ body{font-family:'Hind Siliguri','Segoe UI',Arial,sans-serif;background:#F0F4F8;
 .delete-all-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:13px;border-radius:12px;border:1.5px solid #FEE2E2;background:#FEF2F2;color:#EF4444;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:10px;}
 .delete-all-btn:active{transform:scale(0.98);}
 
+.school-info-btn{border-color:#065F46;background:linear-gradient(135deg,#ECFDF5,#D1FAE5);}
+.school-info-btn .teacher-icon{background:linear-gradient(135deg,#065F46,#059669);}
+.school-info-btn .teacher-main-label{color:#065F46;}
+.school-info-btn .teacher-main-sub{color:#047857;}
+
+.school-banner-wrap{position:relative;width:100%;aspect-ratio:16/7;border-radius:14px;overflow:hidden;background:linear-gradient(135deg,#0D2561,#1440A0);margin-bottom:14px;}
+.school-banner-wrap img{width:100%;height:100%;object-fit:cover;display:block;}
+.school-banner-placeholder{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:30px;color:rgba(255,255,255,0.6);}
+.school-banner-edit-btn{position:absolute;bottom:10px;right:10px;width:38px;height:38px;background:rgba(0,0,0,0.5);color:white;border:none;border-radius:50%;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.school-info-card{background:white;border-radius:14px;padding:16px 18px;margin-bottom:14px;border:1.5px solid #F1F5F9;box-shadow:0 2px 8px rgba(0,0,0,0.04);}
+.school-info-card-title{font-weight:700;font-size:14.5px;color:#0D2561;margin-bottom:8px;padding-bottom:10px;border-bottom:2px solid #EEF2FF;display:flex;justify-content:space-between;align-items:center;}
+.school-info-row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:11px 2px;border-bottom:1px solid #F1F5F9;}
+.school-info-row:last-child{border-bottom:none;}
+.school-info-row-label{font-size:13px;color:#64748B;font-weight:500;flex-shrink:0;}
+.school-info-row-value{font-size:14px;color:#0F172A;font-weight:700;text-align:right;word-break:break-word;}
+.school-info-edit-icon{background:none;border:none;font-size:16px;cursor:pointer;padding:2px 6px;}
+
+.cert-trigger-btn{background:linear-gradient(135deg,#B45309,#92400E);border:none;border-radius:20px;padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer;color:white;font-family:inherit;box-shadow:0 3px 10px rgba(180,83,9,0.3);white-space:nowrap;}
+.cert-student-row{display:flex;align-items:center;justify-content:space-between;width:100%;padding:14px 16px;margin-bottom:10px;border-radius:14px;cursor:pointer;border:1.5px solid #E2E8F0;background:white;box-shadow:0 2px 8px rgba(0,0,0,0.04);font-family:inherit;text-align:left;}
+.cert-form-section{background:white;border-radius:14px;padding:14px 16px;margin-bottom:14px;border:1.5px solid #F1F5F9;}
+.cert-form-section-title{font-weight:700;font-size:14px;color:#92400E;margin-bottom:10px;}
+.cert-download-btn{width:100%;padding:14px;border-radius:12px;border:none;background:linear-gradient(135deg,#059669,#047857);color:white;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 4px 12px rgba(5,150,105,0.3);}
+
+/* প্রিন্টযোগ্য প্রত্যয়নপত্র টেমপ্লেট — সবসময় DOM-এ থাকে কিন্তু স্ক্রিনের বাইরে, PDF জেনারেশনের সময় ক্যাপচার হয় */
+.cert-print-offscreen{position:absolute;top:0;left:-9999px;width:1000px;background:white;}
+.cert-sheet{width:1000px;padding:36px 44px;background:white;font-family:'Hind Siliguri','Segoe UI',Arial,sans-serif;color:#111827;border:3px solid #14532D;box-sizing:border-box;}
+.cert-gov-header{text-align:center;font-size:15px;font-weight:600;line-height:1.6;margin-bottom:14px;}
+.cert-school-name{text-align:center;font-size:26px;font-weight:800;color:#7C2D12;margin:10px 0 4px;}
+.cert-school-addr{text-align:center;font-size:13px;color:#374151;margin-bottom:14px;}
+.cert-top-row{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:10px;}
+.cert-scale-table{border-collapse:collapse;font-size:12px;}
+.cert-scale-table th,.cert-scale-table td{border:1.5px solid #DC2626;padding:5px 10px;text-align:center;}
+.cert-scale-table th{background:#FEE2E2;color:#7F1D1D;}
+.cert-title-box{margin:16px auto;width:260px;text-align:center;background:#FCE7F3;border:2px solid #DB2777;border-radius:8px;padding:10px;font-size:22px;font-weight:800;color:#831843;}
+.cert-meta-row{display:flex;justify-content:space-between;font-size:14px;margin-bottom:14px;}
+.cert-body-row{font-size:15px;margin-bottom:10px;line-height:1.9;}
+.cert-body-row .lbl{color:#374151;font-weight:600;}
+.cert-body-row .val{font-weight:700;border-bottom:1.5px dotted #9CA3AF;padding:0 4px;}
+.cert-signoff{display:flex;justify-content:space-between;margin-top:50px;font-size:14px;}
+.cert-signoff .line{border-top:1.5px solid #374151;padding-top:6px;margin-top:40px;min-width:220px;text-align:center;}
+
+/* আইডি কার্ড */
+.idcard-sheet{width:320px;border-radius:18px;overflow:hidden;font-family:'Hind Siliguri','Segoe UI',Arial,sans-serif;border:2px solid #0D2561;background:white;}
+.idcard-header{background:linear-gradient(135deg,#0D2561,#1440A0);color:white;padding:30px 16px 64px;text-align:center;}
+.idcard-school{font-size:15px;font-weight:800;line-height:1.35;}
+.idcard-sub{font-size:11px;opacity:0.85;margin-top:6px;}
+.idcard-body{display:flex;flex-direction:column;align-items:center;padding:0 20px 44px;margin-top:-42px;text-align:center;}
+.idcard-photo{width:118px;height:118px;border-radius:50%;object-fit:cover;border:4px solid white;box-shadow:0 3px 10px rgba(0,0,0,0.18);background:#EEF2FF;}
+.idcard-info{margin-top:22px;}
+.idcard-name{font-size:20px;font-weight:800;color:#0F172A;}
+.idcard-role{font-size:13px;color:#2563EB;font-weight:700;margin-top:10px;}
+.idcard-detail{font-size:13px;color:#475569;margin-top:16px;}
+.idcard-footer{background:#F1F5F9;padding:18px 14px;font-size:11px;color:#64748B;text-align:center;border-top:1px dashed #CBD5E1;}
+
+/* গ্যালারি */
+.gallery-card{background:white;border-radius:14px;overflow:hidden;margin-bottom:14px;border:1.5px solid #F1F5F9;box-shadow:0 2px 8px rgba(0,0,0,0.04);}
+.gallery-card img{width:100%;max-height:220px;object-fit:cover;display:block;}
+.gallery-card-body{padding:12px 14px;}
+.gallery-card-title{font-weight:700;font-size:15px;color:#0F172A;}
+.gallery-card-desc{font-size:13px;color:#475569;margin-top:4px;line-height:1.5;}
+.gallery-card-date{font-size:11px;color:#94A3B8;margin-top:8px;text-align:right;}
+
+/* ছুটির ক্যালেন্ডার */
+.holiday-card{display:flex;align-items:center;gap:12px;background:white;border-radius:14px;padding:12px 14px;margin-bottom:10px;border:1.5px solid #F1F5F9;box-shadow:0 2px 8px rgba(0,0,0,0.04);}
+.holiday-days-badge{flex-shrink:0;background:linear-gradient(135deg,#DC2626,#B91C1C);color:white;border-radius:10px;padding:8px 10px;text-align:center;min-width:52px;}
+.holiday-days-num{font-size:17px;font-weight:800;line-height:1;}
+.holiday-days-label{font-size:9px;margin-top:2px;}
+.holiday-info-title{font-weight:700;font-size:14px;color:#0F172A;}
+.holiday-info-date{font-size:12px;color:#64748B;margin-top:2px;}
+
+/* মেধা-ভিত্তিক তালিকা (শ্রেণি উন্নীতকরণ) */
+.promo-row{display:flex;align-items:center;gap:10px;background:white;border-radius:12px;padding:10px 12px;margin-bottom:8px;border:1.5px solid #F1F5F9;}
+.promo-rank{flex-shrink:0;width:28px;height:28px;border-radius:50%;background:#EEF2FF;color:#0D2561;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;}
+.promo-name{flex:1;min-width:0;font-weight:700;font-size:14px;color:#0F172A;}
+.promo-roll-input{width:64px;padding:8px;border-radius:8px;border:1.5px solid #E2E8F0;font-size:13px;text-align:center;font-family:inherit;}
+
+
+.header-menu-btn{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;background:white;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,0.18);z-index:10;color:#0D2561;font-size:18px;}
+.header-menu-btn:active{transform:translateY(-50%) scale(0.92);}
+.header-login-btn{position:absolute;left:10px;top:50%;transform:translateY(-50%);height:34px;padding:0 12px;border-radius:17px;background:white;border:none;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.18);z-index:10;color:#0D2561;font-size:13px;font-weight:800;font-family:inherit;}
+.header-login-btn:active{transform:translateY(-50%) scale(0.92);}
+.menu-logout-btn{width:100%;margin-top:10px;padding:14px;border:1.5px solid #FCA5A5;background:#FEF2F2;color:#B91C1C;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;}
+
+.menu-overlay{position:fixed;inset:0;background:rgba(15,23,42,0.5);z-index:290;opacity:0;pointer-events:none;transition:opacity 0.25s;}
+.menu-overlay.open{opacity:1;pointer-events:auto;}
+.menu-drawer{position:fixed;top:0;left:0;bottom:0;width:82%;max-width:320px;background:#F8FAFC;z-index:300;transform:translateX(-100%);transition:transform 0.28s ease;box-shadow:4px 0 24px rgba(0,0,0,0.2);display:flex;flex-direction:column;overflow-y:auto;}
+.menu-drawer.open{transform:translateX(0);}
+.menu-drawer-header{background:linear-gradient(135deg,#0D2561,#1440A0);color:white;padding:22px 18px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;}
+.menu-drawer-title{font-weight:800;font-size:17px;}
+.menu-drawer-close{background:rgba(255,255,255,0.15);border:none;color:white;width:32px;height:32px;border-radius:50%;font-size:16px;cursor:pointer;flex-shrink:0;}
+.menu-drawer-body{padding:10px;}
+.menu-item{display:flex;align-items:center;gap:12px;width:100%;padding:14px;border:1.5px solid #E2E8F0;background:#F8FAFC;border-radius:12px;cursor:pointer;font-family:inherit;font-size:14px;font-weight:600;color:#1E293B;text-align:left;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,0.04);}
+.menu-item:active{background:#E2E8F0;}
+.menu-item-icon{font-size:19px;width:26px;text-align:center;flex-shrink:0;}
+.menu-divider{height:1px;background:#E2E8F0;margin:10px 4px;}
+
 .hidden{display:none;}
+.login-card{background:white;border-radius:22px;padding:34px 24px;box-shadow:0 10px 30px rgba(13,37,97,0.1);max-width:360px;margin:34px auto 0;text-align:center;}
+.login-icon{width:64px;height:64px;border-radius:50%;background:#EAF0FE;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 14px;color:#1440A0;}
+.login-title{font-size:20px;font-weight:800;color:#0D2561;margin-bottom:8px;}
+.login-title-bar{width:36px;height:3px;background:linear-gradient(90deg,#1440A0,#2563EB);border-radius:2px;margin:0 auto 22px;}
+.login-field{position:relative;margin-bottom:14px;}
+.login-field-icon{position:absolute;left:4px;top:4px;width:34px;height:34px;border-radius:8px;background:#EEF2FF;display:flex;align-items:center;justify-content:center;font-size:15px;color:#1440A0;}
+.login-input{width:100%;padding:12px 14px 12px 48px;border-radius:10px;border:1.5px solid #E2E8F0;font-size:15px;outline:none;font-family:inherit;box-sizing:border-box;height:44px;}
+.login-input:focus{border-color:#2563EB;}
+.login-pw-wrap{position:relative;margin-bottom:0;}
+.login-pw-wrap .login-input{padding-right:44px;}
+.login-eye-btn{position:absolute;right:4px;top:4px;width:36px;height:36px;background:none;border:none;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#64748B;}
+.login-error{color:#DC2626;font-size:13px;margin:8px 0 0;min-height:16px;text-align:left;}
+.login-extra-row{display:flex;align-items:center;justify-content:space-between;margin:14px 0 18px;font-size:12.5px;}
+.login-remember{display:flex;align-items:center;gap:6px;color:#475569;cursor:pointer;user-select:none;}
+.login-remember input{width:15px;height:15px;accent-color:#2563EB;cursor:pointer;}
+.login-forgot-link{color:#2563EB;font-weight:600;background:none;border:none;cursor:pointer;font-family:inherit;font-size:12.5px;padding:0;}
+.login-submit-btn{width:100%;padding:13px;border-radius:10px;border:none;background:linear-gradient(135deg,#1440A0,#2563EB);color:white;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px;}
+.login-divider{display:flex;align-items:center;gap:10px;margin:18px 0;color:#94A3B8;font-size:12px;}
+.login-divider::before,.login-divider::after{content:'';flex:1;height:1px;background:#E2E8F0;}
+.login-guest-btn{width:100%;padding:12px;border-radius:10px;border:1.5px solid #C7D2FE;background:white;color:#2563EB;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px;}
+.dev-contact-modal-box{background:#F8FAFC;border:1.5px solid #E2E8F0;border-radius:12px;padding:14px;display:flex;align-items:center;gap:12px;text-decoration:none;color:#1E293B;margin-bottom:10px;}
+.dev-contact-modal-box .dcmb-icon{width:38px;height:38px;border-radius:50%;background:#EEF2FF;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
 </style>
 </head>
 <body>
 
 <!-- MAIN HEADER -->
 <div class="header" id="mainHeader">
+  <button class="header-menu-btn hidden" id="headerMenuBtn" onclick="openDrawer()" title="মেনু">☰</button>
+  <button class="header-login-btn hidden" id="headerGuestLoginBtn" onclick="guestGoToLogin()">🔑 লগইন</button>
   <h1 id="schoolNameDisplay">আপনার স্কুলের নাম লিখুন</h1>
   <div class="program-label">শিক্ষার্থী তথ্য ও ফলাফল ব্যবস্থাপনা</div>
   <div class="subtitle" id="totalLabel">মোট ০ জন শিক্ষার্থী</div>
@@ -267,16 +398,79 @@ body{font-family:'Hind Siliguri','Segoe UI',Arial,sans-serif;background:#F0F4F8;
   </button>
 </div>
 
-<!-- MAIN CONTENT -->
-<div class="container" id="mainContent">
-  <div class="search-wrap">
-    <span class="icon">🔍</span>
-    <input type="text" id="searchInput" placeholder="নাম বা ফোন নম্বর দিয়ে খুঁজুন..." oninput="onSearch()" />
-    <button class="clear-btn hidden" id="clearBtn" onclick="clearSearch()">✕</button>
+<!-- বাম পাশের মেনু ড্রয়ার -->
+<div class="menu-overlay" id="menuOverlay" onclick="closeDrawer()"></div>
+<div class="menu-drawer" id="menuDrawer">
+  <div class="menu-drawer-header">
+    <div class="menu-drawer-title">☰ মেনু</div>
+    <button class="menu-drawer-close" onclick="closeDrawer()">✕</button>
   </div>
-  <div id="searchResults" class="hidden"></div>
+  <div class="menu-drawer-body" id="menuDrawerBody"></div>
+</div>
+
+<!-- নতুন ফিচারের পেজ (আপাতত স্টাব/প্লেসহোল্ডার) -->
+<div id="stubPage" class="hidden container"></div>
+
+<!-- লগইন পেজ -->
+<div id="loginPage" class="container">
+  <div class="login-card">
+    <div class="login-icon">🔒</div>
+    <div class="login-title">লগইন করুন</div>
+    <div class="login-title-bar"></div>
+    <div class="login-field">
+      <span class="login-field-icon">👤</span>
+      <input class="login-input" type="text" id="loginUsername" placeholder="ফোন নাম্বার" autocomplete="username" onkeydown="if(event.key==='Enter')document.getElementById('loginPasswordInput').focus();" />
+    </div>
+    <div class="login-field login-pw-wrap">
+      <span class="login-field-icon">🔒</span>
+      <input class="login-input" type="password" id="loginPasswordInput" placeholder="পাসওয়ার্ড" autocomplete="current-password" onkeydown="if(event.key==='Enter')attemptLogin();" />
+      <button type="button" class="login-eye-btn" onclick="toggleLoginPwVisibility()">👁️</button>
+    </div>
+    <div class="login-extra-row">
+      <label class="login-remember"><input type="checkbox" id="loginRemember" checked /> আমাকে মনে রাখুন</label>
+      <button type="button" class="login-forgot-link" onclick="openForgotPasswordInfo()">পাসওয়ার্ড ভুলে গেছেন?</button>
+    </div>
+    <div class="login-error" id="loginError"></div>
+    <button class="login-submit-btn" id="loginSubmitBtn" onclick="attemptLogin()">লগইন <span>→</span></button>
+    <div class="login-divider">অথবা</div>
+    <button type="button" class="login-guest-btn" onclick="attemptGuestLogin()">👤➕ অতিথি হিসেবে প্রবেশ করুন</button>
+  </div>
+</div>
+
+<!-- পাসওয়ার্ড ভুলে গেছেন — ডেভেলপারের সাথে সরাসরি যোগাযোগ -->
+<div class="modal-overlay" id="forgotPasswordModal">
+  <div class="modal-box">
+    <div class="modal-title">🔑 পাসওয়ার্ড ভুলে গেছেন?</div>
+    <div class="modal-sub" style="margin-bottom:16px;">নিচের যেকোনো একটা থেকে ডেভেলপারের সাথে সরাসরি যোগাযোগ করুন — তিনি পাসওয়ার্ড দেখে/রিসেট করে সাহায্য করতে পারবেন।</div>
+    <div id="forgotPasswordContacts"></div>
+    <button class="btn-secondary" style="width:100%;margin-top:6px;" onclick="document.getElementById('forgotPasswordModal').classList.remove('active')">বন্ধ করুন</button>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="container hidden" id="mainContent">
+  <div id="homeSearchSlot">
+    <div id="globalSearchBar">
+      <div class="search-wrap">
+        <span class="icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="নাম বা ফোন নম্বর দিয়ে খুঁজুন..." oninput="onSearch()" />
+        <button class="clear-btn hidden" id="clearBtn" onclick="clearSearch()">✕</button>
+      </div>
+      <div id="searchResults" class="hidden"></div>
+    </div>
+  </div>
 
   <div id="homePage">
+    <button class="teacher-main-btn school-info-btn" id="schoolInfoHomeBtn" onclick="openSchoolInfoPage()">
+      <div class="left">
+        <span class="teacher-icon">🏫</span>
+        <div>
+          <div class="teacher-main-label">স্কুলের তথ্য</div>
+          <div class="teacher-main-sub">বিদ্যালয়ের বিস্তারিত তথ্য দেখুন/সম্পাদনা করুন</div>
+        </div>
+      </div>
+      <span style="font-size:20px;color:#065F46">›</span>
+    </button>
     <button class="teacher-main-btn" onclick="openTeacherPage()">
       <div class="left">
         <span class="teacher-icon">👨‍🏫</span>
@@ -290,6 +484,15 @@ body{font-family:'Hind Siliguri','Segoe UI',Arial,sans-serif;background:#F0F4F8;
     <div class="section-label">শ্রেণী নির্বাচন করুন</div>
     <div id="classList"></div>
   </div>
+
+  <!-- School Info Page -->
+  <div id="schoolInfoPage" class="hidden"></div>
+
+  <!-- Certificate (প্রত্যয়নপত্র) Page -->
+  <div id="certificatePage" class="hidden"></div>
+  <div id="certPrintArea" class="cert-print-offscreen"></div>
+  <div id="idCardPrintArea" class="cert-print-offscreen"></div>
+  <div id="tcPrintArea" class="cert-print-offscreen"></div>
 
   <!-- Student List Page -->
   <div id="studentPage" class="hidden"></div>
@@ -451,10 +654,115 @@ firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
 
-// অ্যানোনিমাস অথেন্টিকেশন — এটা চালু থাকলে Firestore সিকিউরিটি রুলস অনেক ছোট
-// রাখা যায় (শুধু "request.auth != null" চেক করলেই হয়, রোল/পাসওয়ার্ড আলাদা করে
-// রুলসে লেখার দরকার হয় না — অ্যাপের ভেতরের পাসওয়ার্ড-গেট এমনিতেই আছে)।
-firebase.auth().signInAnonymously().catch(e => console.error("Anonymous auth failed:", e.message));
+// ============ লগইন সিস্টেম (Email/Password Auth, প্রতি শিক্ষকের নিজস্ব লগইন) ============
+// প্রতিটা শিক্ষকের ফোন নাম্বারই তার লগইন ইউজারনেম (ভেতরে ভেতরে ${phone}@school.local
+// দিয়ে Firebase Auth-এ সাইন-ইন হয়)। "Admin" নামটা কারো জন্য না — এটা শুধু ডেভেলপারের
+// নিজস্ব মাস্টার লগইনের জন্য সংরক্ষিত (master@school.local)।
+let authRole = null;   // 'teacher' | 'master' | null (লগইন করা না থাকলে)
+let authPhone = null;  // লগইন করা শিক্ষকের ফোন নাম্বার (teacher হলে)
+let authName = null;   // অ্যাক্টিভিটি লগে দেখানোর জন্য — শিক্ষকের নাম, বা মাস্টারের জন্য 'ডেভেলপার'
+
+// নতুন শিক্ষক অ্যাকাউন্ট তৈরির জন্য একটা সেকেন্ডারি Firebase অ্যাপ ইনস্ট্যান্স — createUserWithEmailAndPassword
+// স্বয়ংক্রিয়ভাবে সেই নতুন অ্যাকাউন্টে সুইচ করে ফেলে, তাই এটা আলাদা ইনস্ট্যান্সে করা হচ্ছে যাতে
+// যে এখন লগইন করা আছে (যেমন প্রধান শিক্ষক নতুন একজন শিক্ষক যোগ করছেন) তার নিজের সেশন না হারায়।
+const secondaryFirebaseApp = firebase.initializeApp(firebaseConfig, "Secondary");
+function createTeacherAuthAccount(phone, password) {
+  return secondaryFirebaseApp.auth().createUserWithEmailAndPassword(phone + '@school.local', password)
+    .then(() => secondaryFirebaseApp.auth().signOut());
+}
+function refreshAuthName() {
+  // allTeachers লোড হওয়ার পরে (যেটা লগইনের সামান্য পরে ঘটে) ফোন নাম্বারের বদলে আসল নাম বসানো হয়
+  if (authRole === 'teacher' && authPhone && typeof allTeachers !== 'undefined') {
+    const t = allTeachers.find(x => x.phone === authPhone);
+    if (t) authName = t.name;
+  }
+}
+
+firebase.auth().onAuthStateChanged(user => {
+  if (user) {
+    if (user.isAnonymous) {
+      authRole = 'guest'; authPhone = null; authName = 'অতিথি';
+    } else if (user.email === 'master@school.local') {
+      authRole = 'master'; authPhone = null; authName = 'ডেভেলপার';
+    } else {
+      authRole = 'teacher';
+      authPhone = user.email.replace('@school.local', '');
+      authName = authPhone;
+      refreshAuthName();
+    }
+    showAppAfterLogin();
+  } else {
+    authRole = null; authPhone = null; authName = null;
+    showLoginScreen();
+  }
+});
+function attemptGuestLogin() {
+  const errEl = document.getElementById("loginError");
+  errEl.textContent = "";
+  firebase.auth().signInAnonymously().catch(() => { errEl.textContent = "অতিথি হিসেবে ঢুকতে সমস্যা হয়েছে।"; });
+}
+function showAppAfterLogin() {
+  document.getElementById("loginPage").classList.add("hidden");
+  document.getElementById("mainContent").classList.remove("hidden");
+  const isGuest = authRole === 'guest';
+  document.getElementById("headerMenuBtn").classList.toggle("hidden", isGuest);
+  document.getElementById("headerGuestLoginBtn").classList.toggle("hidden", !isGuest);
+  const schoolInfoBtn = document.getElementById("schoolInfoHomeBtn");
+  if (schoolInfoBtn) schoolInfoBtn.classList.toggle("hidden", isGuest);
+}
+function showLoginScreen() {
+  document.getElementById("loginPage").classList.remove("hidden");
+  document.getElementById("mainContent").classList.add("hidden");
+  document.getElementById("headerMenuBtn").classList.add("hidden");
+  document.getElementById("headerGuestLoginBtn").classList.add("hidden");
+}
+function guestGoToLogin() {
+  if (drawerOpen) closeDrawerVisual();
+  firebase.auth().signOut();
+}
+function doLogout() {
+  if (!confirm("লগআউট করতে চান?")) return;
+  closeDrawerVisual();
+  firebase.auth().signOut();
+}
+function toggleLoginPwVisibility() {
+  const inp = document.getElementById("loginPasswordInput");
+  inp.type = inp.type === "password" ? "text" : "password";
+}
+function attemptLogin() {
+  const uname = document.getElementById("loginUsername").value.trim();
+  const pw = document.getElementById("loginPasswordInput").value;
+  const errEl = document.getElementById("loginError");
+  const btn = document.getElementById("loginSubmitBtn");
+  const remember = document.getElementById("loginRemember").checked;
+  errEl.textContent = "";
+  if (!uname) { errEl.textContent = "ফোন নাম্বার লিখুন।"; return; }
+  if (!pw) { errEl.textContent = "পাসওয়ার্ড দিন।"; return; }
+  btn.disabled = true;
+  const email = (uname.toLowerCase() === "admin") ? "master@school.local" : (uname + "@school.local");
+  // "আমাকে মনে রাখুন" টিক না থাকলে ব্রাউজার/ট্যাব বন্ধ করলেই লগআউট হয়ে যাবে (SESSION),
+  // টিক থাকলে পরের বার খুললেও লগইন থেকে যাবে (LOCAL) — এটাই ডিফল্ট আচরণ।
+  const persistence = remember
+    ? firebase.auth.Persistence.LOCAL
+    : firebase.auth.Persistence.SESSION;
+  firebase.auth().setPersistence(persistence)
+    .then(() => firebase.auth().signInWithEmailAndPassword(email, pw))
+    .catch(() => { errEl.textContent = "ভুল ফোন নাম্বার বা পাসওয়ার্ড।"; })
+    .finally(() => { btn.disabled = false; });
+}
+function openForgotPasswordInfo() {
+  const box = document.getElementById("forgotPasswordContacts");
+  let html = '';
+  if (typeof developerInfo !== 'undefined' && developerInfo.phone) {
+    html += `<a class="dev-contact-modal-box" href="tel:${escapeHtml(developerInfo.phone)}"><span class="dcmb-icon">📞</span><span>${escapeHtml(developerInfo.phone)}</span></a>`;
+  }
+  if (typeof developerInfo !== 'undefined' && developerInfo.email) {
+    html += `<a class="dev-contact-modal-box" href="mailto:${escapeHtml(developerInfo.email)}"><span class="dcmb-icon">📧</span><span>${escapeHtml(developerInfo.email)}</span></a>`;
+  }
+  if (!html) html = `<div class="no-result">ডেভেলপারের যোগাযোগের তথ্য এখনো যোগ করা হয়নি।</div>`;
+  box.innerHTML = html;
+  document.getElementById("forgotPasswordModal").classList.add("active");
+}
 
 // ============ EmailJS কনফিগারেশন ============
 // ⚠️ নিচের তিনটা মান অবশ্যই আপনার EmailJS ড্যাশবোর্ড থেকে বসাতে হবে,
@@ -462,7 +770,8 @@ firebase.auth().signInAnonymously().catch(e => console.error("Anonymous auth fai
 const EMAILJS_PUBLIC_KEY  = "DXQ1C6JevFrfjxqpr";   // Account → General → Public Key
 const EMAILJS_SERVICE_ID  = "service_tsu2ctq";   // Email Services → Service ID
 const EMAILJS_TEMPLATE_ID = "template_avy0eu4";  // Email Templates → Template ID
-// টেমপ্লেটে এই দুইটা ভ্যারিয়েবল রাখলেই যথেষ্ট: {{subject}} এবং {{message}}
+// টেমপ্লেটে এই ৬টা ভ্যারিয়েবল ব্যবহার করা হয়: {{subject}}, {{intro}}, {{name}}, {{new_password}}, {{time}}, {{school_name}}
+// (বিস্তারিত কপি-পেস্ট টেমপ্লেট setup-guide.md ফাইলে দেওয়া আছে)
 if (typeof emailjs !== "undefined" && EMAILJS_PUBLIC_KEY.indexOf("YOUR_") !== 0) {
   emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
 }
@@ -503,6 +812,94 @@ let developerInfo = { photoURL: '', email: '', phone: '', fields: [
   { label: 'পরিচিতি', value: 'আইসিটি বিষয়ক সম্পাদক, প্রাথমিক শিক্ষক সমিতি, পাথরঘাটা, বরগুনা' }
 ] };
 let tempDevFields = [];
+
+// ============ স্কুলের তথ্য (School Info) ============
+// ডিফল্ট মান হিসেবে স্কুলের আসল তথ্য বসানো আছে (আগে শেয়ার করা তথ্য অনুযায়ী), যাতে
+// প্রথমবার অ্যাপ চালু করলেই এই তথ্য Firestore-এ সেভ হয়ে যায় — নতুন করে টাইপ করতে না হয়।
+// পরে "স্কুলের তথ্য" পেজ থেকে ✏️ চেপে যেকোনো সময় এডিট করা যাবে।
+let schoolInfo = {
+  bannerURL: '',
+  schoolCode: '১৭০৯৯১', emisCode: '৯৯৫০৩০৪০৬', division: 'বরিশাল', district: 'বরগুনা',
+  upazila: 'পাথরঘাটা', cluster: 'পাথরঘাটা', union: 'পাথরঘাটা',
+  village: '', postOffice: '',
+  schoolType: 'সদ্য জাতীয়করণকৃত বিদ্যালয়', schoolGrade: 'বি', establishedYear: '',
+  // ছাত্র-ছাত্রীর তথ্য
+  maleStudents: '', femaleStudents: '',
+  // অবকাঠামোগত তথ্য
+  buildingCount: '', roomCount: '', hasShelterCenter: '', hasInternet: '', academicOngoing: '', floodAffected: '',
+  // আসবাবপত্রের তথ্য
+  furnitureTotal: '', furnitureUsable: '', furnitureRepairable: '', furnitureWornOut: '', furnitureTypes: [],
+  // ওয়াশরুম/টয়লেট তথ্য
+  toiletCount: '', toiletUsageType: '', toiletConstructionType: '', toiletAttached: '',
+  // আইসিটি সরঞ্জাম তথ্য
+  hasMultimedia: '', hasTrainedTechTeacher: '', ictRepairCostEstimate: '', ictEquipment: []
+};
+let editingSchoolInfo = false;
+let schoolInfoEdit = { student:false, infra:false, furniture:false, washroom:false, ict:false };
+let tempFurnitureTypes = [];
+let tempIctEquipment = [];
+
+const SCHOOL_INFO_FIELDS = [
+  { key: 'schoolCode',      label: 'স্কুল কোড' },
+  { key: 'emisCode',        label: 'ইএমআইএস কোড' },
+  { key: 'division',        label: 'বিভাগ' },
+  { key: 'district',        label: 'জেলা' },
+  { key: 'upazila',         label: 'উপজেলা/থানা' },
+  { key: 'cluster',         label: 'ক্লাস্টার' },
+  { key: 'union',           label: 'ইউনিয়ন/ওয়ার্ড' },
+  { key: 'village',         label: 'গ্রাম' },
+  { key: 'postOffice',      label: 'ডাকঘর' },
+  { key: 'schoolType',      label: 'বিদ্যালয়ের ধরন' },
+  { key: 'schoolGrade',     label: 'বিদ্যালয়ের গ্রেড' },
+  { key: 'establishedYear', label: 'স্থাপিত সাল' }
+];
+
+const INFO_SECTIONS = {
+  student: {
+    title: 'ছাত্র-ছাত্রীর তথ্য',
+    fields: [
+      { key:'maleStudents',    label:'মোট ছাত্র' },
+      { key:'femaleStudents',  label:'মোট ছাত্রী' }
+    ]
+  },
+  infra: {
+    title: 'অবকাঠামোগত তথ্য',
+    fields: [
+      { key:'buildingCount',     label:'ভবন সংখ্যা' },
+      { key:'roomCount',         label:'কক্ষ সংখ্যা' },
+      { key:'hasShelterCenter',  label:'আশ্রয়কেন্দ্র আছে কিনা', yesno:true },
+      { key:'hasInternet',       label:'ইন্টারনেট সুবিধা আছে কিনা', yesno:true },
+      { key:'academicOngoing',   label:'একাডেমিক কার্যক্রম চলছে কিনা', yesno:true },
+      { key:'floodAffected',     label:'জলোচ্ছ্বাস প্রভাবিত এলাকা কিনা', yesno:true }
+    ]
+  },
+  furniture: {
+    title: 'আসবাবপত্রের তথ্য',
+    fields: [
+      { key:'furnitureTotal',      label:'মোট আসবাবপত্র' },
+      { key:'furnitureUsable',     label:'ব্যবহারযোগ্য' },
+      { key:'furnitureRepairable', label:'মেরামতযোগ্য' },
+      { key:'furnitureWornOut',    label:'ব্যবহার অনুপযোগী' }
+    ]
+  },
+  washroom: {
+    title: 'ওয়াশরুম/টয়লেট তথ্য',
+    fields: [
+      { key:'toiletCount',            label:'টয়লেট সংখ্যা' },
+      { key:'toiletUsageType',        label:'ব্যবহারের ধরন (যেমনঃ সার্বজনীন)' },
+      { key:'toiletConstructionType', label:'নির্মাণের ধরন (যেমনঃ পাকা)' },
+      { key:'toiletAttached',         label:'ভবনের সাথে সংযুক্ত কিনা', yesno:true }
+    ]
+  },
+  ict: {
+    title: 'আইসিটি সরঞ্জাম তথ্য',
+    fields: [
+      { key:'hasMultimedia',          label:'মাল্টিমিডিয়া সুবিধা আছে কিনা', yesno:true },
+      { key:'hasTrainedTechTeacher',  label:'প্রযুক্তি-দক্ষ শিক্ষক আছে কিনা', yesno:true },
+      { key:'ictRepairCostEstimate',  label:'মেরামতের প্রাক্কলিত খরচ (টাকা)' }
+    ]
+  }
+};
 
 const DESIGNATIONS = ["সহকারী শিক্ষক","প্রধান শিক্ষক","প্রধান শিক্ষক (চলতি দায়িত্ব)","প্রধান শিক্ষক (ভারপ্রাপ্ত)"];
 const EXAM_LABELS = { exam1: "প্রথম সাময়িক", exam2: "দ্বিতীয় সাময়িক", exam3: "তৃতীয় সাময়িক" };
@@ -590,6 +987,19 @@ function saveSubjects() {
   db.collection("settings").doc("subjects")
     .set({ __json: JSON.stringify(classSubjects) })
     .catch(e => alert("সমস্যা: " + e.message));
+}
+
+// ============ স্কুলের তথ্য (Firestore থেকে লোড) ============
+function loadSchoolInfo() {
+  db.collection("settings").doc("schoolInfo").onSnapshot(doc => {
+    if (doc.exists) {
+      const d = doc.data() || {};
+      schoolInfo = { ...schoolInfo, ...d };
+    } else {
+      db.collection("settings").doc("schoolInfo").set(schoolInfo).catch(() => {});
+    }
+    if (currentPage === 'schoolInfo') renderSchoolInfoPage();
+  }, () => {});
 }
 
 // ============ DEVELOPER INFO (dynamic, editable via Settings) ============
@@ -697,56 +1107,95 @@ function saveDeveloperInfo() {
 // এখানে আপনার নিজের ImgBB API Key বসান (https://api.imgbb.com/ থেকে ফ্রিতে নেওয়া যায়)
 const IMGBB_API_KEY = "da10d1a56e6e177a03d9d267f26d5b6d";
 
+// জেনেরিক ImgBB আপলোড হেল্পার — ডেভেলপার ছবি ও শিক্ষার্থীর ছবি, দুটোই এই একই ফাংশন ব্যবহার করে।
+// statusEl (থাকলে) তে প্রোগ্রেস % দেখানো হয়। রিটার্ন করে একটা Promise যা সফল হলে ছবির URL দেয়।
+function uploadImageToImgBB(file, statusEl) {
+  return new Promise((resolve, reject) => {
+    if (statusEl) statusEl.textContent = "⏳ আপলোড হচ্ছে... ০%";
+    const formData = new FormData();
+    formData.append("image", file);
+
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", "https://api.imgbb.com/1/upload?key=" + IMGBB_API_KEY);
+
+    const timeoutId = setTimeout(() => {
+      if (statusEl) statusEl.textContent = "❌ অনেকক্ষণ ধরে আপলোড হচ্ছে না। ইন্টারনেট সংযোগ এবং ImgBB API Key ঠিক আছে কিনা চেক করুন।";
+    }, 20000);
+
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable && statusEl) {
+        const pct = Math.round((e.loaded / e.total) * 100);
+        statusEl.textContent = "⏳ আপলোড হচ্ছে... " + pct + "%";
+      }
+    };
+
+    xhr.onload = () => {
+      clearTimeout(timeoutId);
+      let res;
+      try { res = JSON.parse(xhr.responseText); } catch (e) { res = null; }
+      if (xhr.status >= 200 && xhr.status < 300 && res && res.success) {
+        if (statusEl) statusEl.textContent = "✅ ছবি আপলোড সম্পন্ন!";
+        resolve(res.data.url);
+      } else {
+        const msg = (res && res.error && res.error.message) ? res.error.message : "আপলোড ব্যর্থ হয়েছে";
+        if (statusEl) statusEl.textContent = "❌ সমস্যা: " + msg;
+        reject(new Error(msg));
+      }
+    };
+
+    xhr.onerror = () => {
+      clearTimeout(timeoutId);
+      if (statusEl) statusEl.textContent = "❌ নেটওয়ার্ক সমস্যা, আবার চেষ্টা করুন।";
+      reject(new Error("Network error"));
+    };
+
+    xhr.send(formData);
+  });
+}
+
 function uploadDevPhoto(input) {
   const file = input.files[0];
   if (!file) return;
   const status = document.getElementById("devPhotoStatus");
-  status.textContent = "⏳ আপলোড হচ্ছে... ০%";
+  uploadImageToImgBB(file, status)
+    .then(url => db.collection("settings").doc("developerInfo").set({ photoURL: url }, { merge:true }).then(() => url))
+    .then(url => {
+      const preview = document.getElementById("devPhotoPreview");
+      const placeholder = document.getElementById("devPhotoPlaceholder");
+      if (preview) { preview.src = url; preview.style.display = 'block'; }
+      if (placeholder) placeholder.style.display = 'none';
+    })
+    .catch(() => {});
+}
 
-  const formData = new FormData();
-  formData.append("image", file);
+function uploadStudentPhoto(input, studentId) {
+  const file = input.files[0];
+  if (!file) return;
+  const status = document.getElementById("studentPhotoStatus_" + studentId);
+  uploadImageToImgBB(file, status)
+    .then(url => db.collection("students").doc(studentId).update({ photoURL: url }).then(() => url))
+    .then(url => {
+      const preview = document.getElementById("studentPhotoPreview_" + studentId);
+      const placeholder = document.getElementById("studentPhotoPlaceholder_" + studentId);
+      if (preview) { preview.src = url; preview.style.display = 'block'; }
+      if (placeholder) placeholder.style.display = 'none';
+    })
+    .catch(() => {});
+}
 
-  const xhr = new XMLHttpRequest();
-  xhr.open("POST", "https://api.imgbb.com/1/upload?key=" + IMGBB_API_KEY);
-
-  const timeoutId = setTimeout(() => {
-    status.textContent = "❌ অনেকক্ষণ ধরে আপলোড হচ্ছে না। ইন্টারনেট সংযোগ এবং ImgBB API Key ঠিক আছে কিনা চেক করুন।";
-  }, 20000);
-
-  xhr.upload.onprogress = (e) => {
-    if (e.lengthComputable) {
-      const pct = Math.round((e.loaded / e.total) * 100);
-      status.textContent = "⏳ আপলোড হচ্ছে... " + pct + "%";
-    }
-  };
-
-  xhr.onload = () => {
-    clearTimeout(timeoutId);
-    let res;
-    try { res = JSON.parse(xhr.responseText); } catch (e) { res = null; }
-    if (xhr.status >= 200 && xhr.status < 300 && res && res.success) {
-      const url = res.data.url;
-      db.collection("settings").doc("developerInfo").set({ photoURL: url }, { merge:true })
-        .then(() => {
-          status.textContent = "✅ ছবি আপলোড সম্পন্ন!";
-          const preview = document.getElementById("devPhotoPreview");
-          const placeholder = document.getElementById("devPhotoPlaceholder");
-          if (preview) { preview.src = url; preview.style.display = 'block'; }
-          if (placeholder) placeholder.style.display = 'none';
-        })
-        .catch(e => { status.textContent = "❌ সমস্যা: " + e.message; });
-    } else {
-      const msg = (res && res.error && res.error.message) ? res.error.message : "আপলোড ব্যর্থ হয়েছে";
-      status.textContent = "❌ সমস্যা: " + msg;
-    }
-  };
-
-  xhr.onerror = () => {
-    clearTimeout(timeoutId);
-    status.textContent = "❌ নেটওয়ার্ক সমস্যা, আবার চেষ্টা করুন।";
-  };
-
-  xhr.send(formData);
+function uploadTeacherPhoto(input, teacherId) {
+  const file = input.files[0];
+  if (!file) return;
+  const status = document.getElementById("teacherPhotoStatus_" + teacherId);
+  uploadImageToImgBB(file, status)
+    .then(url => db.collection("teachers").doc(teacherId).update({ photoURL: url }).then(() => url))
+    .then(url => {
+      const preview = document.getElementById("teacherPhotoPreview_" + teacherId);
+      const placeholder = document.getElementById("teacherPhotoPlaceholder_" + teacherId);
+      if (preview) { preview.src = url; preview.style.display = 'block'; }
+      if (placeholder) placeholder.style.display = 'none';
+    })
+    .catch(() => {});
 }
 
 // ============ SCHOOL NAME ============
@@ -764,6 +1213,7 @@ function updateSubtitle() {
   const el = document.getElementById("totalLabel");
   if (!el) return;
   if (currentPage === 'teacher') el.textContent = "শিক্ষক তালিকা · " + allTeachers.length + "/" + MAX_TEACHERS + " জন";
+  else if (currentPage === 'schoolInfo') el.textContent = "বিদ্যালয়ের বিস্তারিত তথ্য";
   else el.textContent = "মোট " + allStudents.length + " জন শিক্ষার্থী";
 }
 function openSchoolNameFromSettings() {
@@ -801,11 +1251,15 @@ function closeSettingsPage() {
 }
 function renderSettingsPage() {
   document.getElementById("settingsContent").innerHTML = `
-    <button class="settings-row" onclick="viewSchoolPassword()">
-      <span class="settings-icon">🔑</span>
-      <span class="settings-label">স্কুল পাসওয়ার্ড দেখুন</span>
+    <button class="settings-row" onclick="openChangePassword()">
+      <span class="settings-icon">✏️</span>
+      <span class="settings-label">নিজের (মাস্টার) পাসওয়ার্ড পরিবর্তন করুন</span>
       <span class="settings-chev">›</span>
     </button>
+    <div class="settings-row" style="cursor:default;background:#F8FAFC;">
+      <span class="settings-icon">ℹ️</span>
+      <span class="settings-label" style="font-size:12px;color:#64748B;font-weight:500;">এখন প্রতিটা শিক্ষকের নিজস্ব লগইন (ফোন নাম্বার + পাসওয়ার্ড)। কারো পাসওয়ার্ড ভুলে গেলে Firebase Console → Authentication → Users থেকে রিসেট করুন।</span>
+    </div>
     <button class="settings-row" onclick="openSchoolNameFromSettings()">
       <span class="settings-icon">🏫</span>
       <span class="settings-label">স্কুলের নাম পরিবর্তন</span>
@@ -907,10 +1361,830 @@ function renderHome() {
 
 // ============ PAGE SWITCHING ============
 function hideAllPages() {
-  ['homePage','studentPage','studentResultPage','meritPage','subjectSetupPage','teacherPage'].forEach(id => {
+  dockSearchBarHome();
+  ['homePage','schoolInfoPage','certificatePage','studentPage','studentResultPage','meritPage','subjectSetupPage','teacherPage','stubPage'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.classList.add("hidden");
   });
+  updateGlobalSearchVisibility();
+}
+// গ্লোবাল সার্চ বার সব লিস্ট/সিলেকশন পেজেই (হোম, আইডি কার্ড, ছাড়পত্র ক্লাস/স্টুডেন্ট লিস্ট,
+// ক্লাস লিস্ট, শিক্ষক তালিকা, প্রত্যয়নপত্র লিস্ট ইত্যাদি) দেখাবে — শুধু দুই জায়গায় লুকানো থাকবে:
+// (১) ছুটির ক্যালেন্ডার (এটা নিছক তথ্য দেখার পেজ, সার্চের দরকার নেই),
+// (২) একজন নির্দিষ্ট শিক্ষার্থীর ছাড়পত্র/প্রত্যয়নপত্র ফিল-ইন ফর্ম (এখানে সার্চ অপ্রাসঙ্গিক)।
+function dockSearchBarHome() {
+  const bar = document.getElementById("globalSearchBar");
+  const home = document.getElementById("homeSearchSlot");
+  if (bar && home && bar.parentElement !== home) home.appendChild(bar);
+}
+function relocateSearchBarInto(slotId) {
+  const bar = document.getElementById("globalSearchBar");
+  const slot = document.getElementById(slotId);
+  if (bar && slot) slot.appendChild(bar);
+}
+function updateGlobalSearchVisibility() {
+  const searchBar = document.getElementById("globalSearchBar");
+  if (!searchBar) return;
+  if (authRole === 'guest') { searchBar.classList.add("hidden"); return; }
+  // ডিফল্ট ধরে নেওয়া হচ্ছে লুকানো থাকবে — শুধু নিচের নির্দিষ্ট "লিস্ট/সিলেকশন" অবস্থাগুলোতেই দেখাবে।
+  // এভাবে নতুন কোনো স্টাব-পেজ (গ্যালারি, এক্সেল এক্সপোর্ট/ইমপোর্ট, ব্যাকআপ, অ্যাক্টিভিটি লগ, শ্রেণি
+  // উন্নীতকরণ ইত্যাদি) যোগ হলে সেগুলোতে ভুলবশত সার্চ বার দেখানো হবে না — আগেরবার ঠিক এই ভুলটাই হয়েছিল।
+  let hide = true;
+  if (!stubPageKey) {
+    // মূল কনটেইনারের পেজগুলো (হোম, ক্লাস লিস্ট, শিক্ষক তালিকা, প্রত্যয়নপত্র লিস্ট, মেধাতালিকা...) —
+    // শুধু প্রত্যয়নপত্রের ফিল-ইন ফর্মে লুকানো থাকবে, বাকি সব জায়গায় দেখাবে।
+    hide = (currentPage === 'certificateForm');
+  } else if (stubPageKey === 'idCard') {
+    hide = false;
+  } else if (stubPageKey === 'transferCert') {
+    hide = tcFormOpen;
+  }
+  // stubPageKey অন্য যেকোনো কিছু হলে (bulkPromotion, gallery, csvExport, excelImport,
+  // backupRestore, activityLog) — hide থাকবে true-ই, ডিফল্ট অনুযায়ী।
+  searchBar.classList.toggle("hidden", hide);
+}
+
+// ============ বাম পাশের মেনু ড্রয়ার ============
+// এই ফিচারগুলো পরে ধাপে ধাপে সম্পূর্ণ করে দেওয়া হবে — আপাতত ড্রয়ার নেভিগেশন কাঠামো
+// (open/close + ব্যাক বাটনের সঠিক আচরণ) তৈরি করা হয়েছে, প্রতিটা আইটেম এখন একটা
+// "শীঘ্রই আসছে" প্লেসহোল্ডার পেজ দেখায়।
+const MENU_ITEMS = [
+  { key:'idCard',          label:'আইডি কার্ড',              icon:'🪪' },
+  { key:'transferCert',    label:'ছাড়পত্র',                icon:'📜' },
+  { key:'bulkPromotion',   label:'শ্রেণি উন্নীতকরণ',        icon:'🎓' },
+  { key:'gallery',         label:'ইভেন্ট/ছবি গ্যালারি',     icon:'🖼️' },
+  { key:'csvExport',       label:'এক্সেল এক্সপোর্ট',        icon:'📊' },
+  { key:'excelImport',     label:'এক্সেল ইমপোর্ট',          icon:'📥' },
+  { key:'backupRestore',   label:'ডাটা ব্যাকআপ/রিস্টোর',    icon:'☁️' },
+  { key:'activityLog',     label:'অ্যাক্টিভিটি লগ',         icon:'🕒' }
+];
+
+let drawerOpen = false;
+let stubPageKey = null;
+
+function renderDrawerMenu() {
+  const body = document.getElementById("menuDrawerBody");
+  body.innerHTML = MENU_ITEMS.map(item => `
+    <button class="menu-item" onclick="openStubPage('${item.key}')">
+      <span class="menu-item-icon">${item.icon}</span>
+      <span>${item.label}</span>
+    </button>`).join('') + `<button class="menu-logout-btn" onclick="doLogout()">🚪 লগআউট</button>`;
+}
+
+// ---- পাবলিক ফাংশন (ইউজার ইন্টারঅ্যাকশন থেকে কল হয়, history.pushState করে) ----
+function openDrawer() {
+  openDrawerVisual();
+  history.pushState({ nav:'drawer' }, '');
+}
+function closeDrawer() {
+  if (drawerOpen) history.back();
+}
+function openStubPage(key) {
+  openStubPageVisual(key);
+  history.pushState({ nav:'stub', key }, '');
+}
+function closeStubPage() {
+  history.back();
+}
+
+// ---- ভিজ্যুয়াল-অনলি ফাংশন (শুধু UI বদলায়, history-তে হাত দেয় না — popstate থেকে কল হয়) ----
+function openDrawerVisual() {
+  drawerOpen = true;
+  document.getElementById("menuDrawer").classList.add("open");
+  document.getElementById("menuOverlay").classList.add("open");
+}
+function closeDrawerVisual() {
+  drawerOpen = false;
+  document.getElementById("menuDrawer").classList.remove("open");
+  document.getElementById("menuOverlay").classList.remove("open");
+}
+function openStubPageVisual(key) {
+  const item = MENU_ITEMS.find(m => m.key === key);
+  if (!item) return;
+  stubPageKey = key;
+  closeDrawerVisual();
+  hideAllPages();
+  resetFeatureState(key);
+  document.getElementById("stubPage").classList.remove("hidden");
+  renderFeaturePage(key);
+}
+function resetFeatureState(key) {
+  if (key === 'idCard') idCardView = { mode: null, cls: null };
+  if (key === 'transferCert') { tcView = { cls: null }; tcFormOpen = false; }
+  if (key === 'bulkPromotion') promoState = { cls: null, exam: 'exam3', rolls: {} };
+  if (key === 'gallery') { addingGalleryEvent = false; tempGalleryPhotoURL = ''; }
+  if (key === 'excelImport') { excelImportRows = []; excelImportClass = null; }
+}
+function renderFeaturePage(key) {
+  if (key === 'idCard') return renderIdCardListPage();
+  if (key === 'transferCert') return renderTransferCertListPage();
+  if (key === 'bulkPromotion') return renderBulkPromotionPage();
+  if (key === 'gallery') return renderGalleryPage();
+  if (key === 'csvExport') return renderCsvExportPage();
+  if (key === 'excelImport') return renderExcelImportPage();
+  if (key === 'backupRestore') return renderBackupRestorePage();
+  if (key === 'activityLog') return renderActivityLogPage();
+  const item = MENU_ITEMS.find(m => m.key === key);
+  document.getElementById("stubPage").innerHTML = `
+    <div class="back-row">
+      <button class="back-btn" onclick="closeStubPage()">‹ ফিরে যান</button>
+      <div style="flex:1;"><div class="back-title">${item.icon} ${item.label}</div></div>
+    </div>
+    <div class="school-info-card" style="text-align:center;padding:44px 20px;">
+      <div style="font-size:42px;margin-bottom:12px;">🚧</div>
+      <div style="font-weight:700;font-size:16px;color:#0D2561;margin-bottom:8px;">এই ফিচারটি এখনো তৈরি হচ্ছে</div>
+      <div style="font-size:13px;color:#64748B;">"${item.label}" শীঘ্রই যোগ করা হবে।</div>
+    </div>`;
+}
+function closeStubPageVisual() {
+  stubPageKey = null;
+  document.getElementById("stubPage").classList.add("hidden");
+  document.getElementById("homePage").classList.remove("hidden");
+  currentPage = 'home';
+  dockSearchBarHome();
+  updateGlobalSearchVisibility();
+  renderHome();
+  updateSubtitle();
+  openDrawerVisual();
+}
+
+// ============ অ্যাক্টিভিটি লগ ============
+// কী পরিবর্তন হয়েছে + কখন + কে করেছে — প্রতিটা শিক্ষকের নিজস্ব লগইন থাকায় এখন এটাও রাখা যায়।
+function logActivity(message) {
+  const actor = authName || 'অজানা';
+  db.collection("activityLog").add({ message, actor, time: new Date().toISOString() }).catch(() => {});
+}
+function renderActivityLogPage() {
+  document.getElementById("stubPage").innerHTML = `
+    <div class="back-row">
+      <button class="back-btn" onclick="closeStubPage()">‹ ফিরে যান</button>
+      <div style="flex:1;"><div class="back-title">🕒 অ্যাক্টিভিটি লগ</div></div>
+    </div>
+    <div id="activityLogList"><div class="no-result">লোড হচ্ছে...</div></div>`;
+  db.collection("activityLog").get().then(snap => {
+    const rows = snap.docs.map(d => d.data()).sort((a,b) => new Date(b.time) - new Date(a.time)).slice(0, 100);
+    const list = document.getElementById("activityLogList");
+    if (!list) return;
+    if (!rows.length) { list.innerHTML = `<div class="no-result">এখনো কোনো পরিবর্তনের রেকর্ড নেই</div>`; return; }
+    list.innerHTML = rows.map(r => `
+      <div class="school-info-row">
+        <div class="school-info-row-label" style="text-align:left;">
+          ${escapeHtml(r.message)}
+          ${r.actor ? `<div style="font-size:11px;color:#2563EB;font-weight:600;margin-top:2px;">— ${escapeHtml(r.actor)}</div>` : ''}
+        </div>
+        <div class="school-info-row-value" style="font-weight:500;font-size:12px;color:#94A3B8;white-space:nowrap;">${formatLogTime(r.time)}</div>
+      </div>`).join('');
+  }).catch(() => {
+    const list = document.getElementById("activityLogList");
+    if (list) list.innerHTML = `<div class="no-result">লোড করা যায়নি</div>`;
+  });
+}
+function formatLogTime(iso) {
+  const d = new Date(iso);
+  if (isNaN(d)) return '';
+  const dd = String(d.getDate()).padStart(2,'0');
+  const mm = String(d.getMonth()+1).padStart(2,'0');
+  const yy = d.getFullYear();
+  let h = d.getHours(); const ampm = h>=12?'PM':'AM'; h = h%12 || 12;
+  const min = String(d.getMinutes()).padStart(2,'0');
+  return `${dd}/${mm}/${yy}, ${h}:${min} ${ampm}`;
+}
+
+// ============ আইডি কার্ড ============
+let idCardView = { mode: null, cls: null };
+function renderIdCardListPage() {
+  dockSearchBarHome();
+  let html = `
+    <div class="back-row">
+      <button class="back-btn" onclick="idCardBack()">‹ ফিরে যান</button>
+      <div style="flex:1;"><div class="back-title">🪪 আইডি কার্ড</div></div>
+    </div>
+    <div id="idCardSearchSlot"></div>`;
+
+  if (!idCardView.mode) {
+    html += `
+      <button class="teacher-main-btn" onclick="idCardView.mode='teacher';renderIdCardListPage();">
+        <div class="left"><span class="teacher-icon">👨‍🏫</span><div><div class="teacher-main-label">শিক্ষকের আইডি কার্ড</div></div></div>
+        <span style="font-size:20px;color:#1440A0">›</span>
+      </button>
+      <button class="teacher-main-btn" onclick="idCardView.mode='student';renderIdCardListPage();">
+        <div class="left"><span class="teacher-icon">🧑‍🎓</span><div><div class="teacher-main-label">শিক্ষার্থীর আইডি কার্ড</div></div></div>
+        <span style="font-size:20px;color:#1440A0">›</span>
+      </button>`;
+  } else if (idCardView.mode === 'student' && !idCardView.cls) {
+    classOrder.forEach(cls => {
+      const col = classColors[cls];
+      const cnt = studentsOfClass(cls).length;
+      html += `
+        <button class="class-btn" style="border-color:${col.border}" onclick="idCardView.cls='${cls}';renderIdCardListPage();">
+          <div class="left"><span class="class-icon" style="background:${col.badge}">${col.icon}</span>
+            <div><div class="class-name">${cls}</div><div class="class-count">${cnt} জন শিক্ষার্থী</div></div>
+          </div>
+          <span style="font-size:20px;color:${col.badge}">›</span>
+        </button>`;
+    });
+  } else if (idCardView.mode === 'student' && idCardView.cls) {
+    const students = studentsOfClass(idCardView.cls);
+    if (!students.length) html += `<div class="no-result">এই শ্রেণিতে কোনো শিক্ষার্থী নেই</div>`;
+    students.forEach(s => {
+      html += `
+        <button class="cert-student-row" onclick="generateIdCard('student','${s.id}')">
+          <div style="display:flex;align-items:center;gap:12px;"><span class="roll-badge">রোল: ${s.roll||'?'}</span><span style="font-weight:700;">${s.name}</span></div>
+          <span style="font-size:18px;color:#B45309;">📥</span>
+        </button>`;
+    });
+  } else if (idCardView.mode === 'teacher') {
+    if (!allTeachers.length) html += `<div class="no-result">কোনো শিক্ষক নেই</div>`;
+    allTeachers.forEach(t => {
+      html += `
+        <button class="cert-student-row" onclick="generateIdCard('teacher','${t.id}')">
+          <div style="font-weight:700;">${t.name}</div>
+          <span style="font-size:18px;color:#B45309;">📥</span>
+        </button>`;
+    });
+  }
+  document.getElementById("stubPage").innerHTML = html;
+  relocateSearchBarInto("idCardSearchSlot");
+  updateGlobalSearchVisibility();
+}
+function idCardBack() {
+  if (idCardView.cls) { idCardView.cls = null; renderIdCardListPage(); return; }
+  if (idCardView.mode) { idCardView.mode = null; renderIdCardListPage(); return; }
+  closeStubPage();
+}
+function generateIdCard(type, id) {
+  let data;
+  if (type === 'student') {
+    const s = allStudents.find(x => x.id === id);
+    if (!s) return;
+    data = { name: s.name, role: s.className || '', detail1: 'রোল: ' + (s.roll||'?'), detail2: 'পিতা: ' + (s.father||''), detail3: 'মাতা: ' + (s.motherName||''), photo: s.photoURL || '', icon: '🧑‍🎓' };
+  } else {
+    const t = allTeachers.find(x => x.id === id);
+    if (!t) return;
+    data = { name: t.name, role: t.designation || '', detail1: t.qualification || '', detail2: 'ফোন: ' + (t.phone||''), photo: t.photoURL || '', icon: '👤' };
+  }
+  const addrParts = [schoolInfo.upazila, schoolInfo.district].filter(Boolean);
+  const photoHtml = data.photo
+    ? `<img class="idcard-photo" src="${data.photo}" />`
+    : `<div class="idcard-photo" style="display:flex;align-items:center;justify-content:center;background:#EEF2FF;font-size:44px;">${data.icon}</div>`;
+  document.getElementById("idCardPrintArea").innerHTML = `
+    <div class="idcard-sheet">
+      <div class="idcard-header">
+        <div class="idcard-school">${schoolName}</div>
+        <div class="idcard-sub">${addrParts.join(', ')}</div>
+      </div>
+      <div class="idcard-body">
+        ${photoHtml}
+        <div class="idcard-info">
+          <div class="idcard-name">${escapeHtml(data.name)}</div>
+          <div class="idcard-role">${escapeHtml(data.role)}</div>
+          <div class="idcard-detail">${escapeHtml(data.detail1)}</div>
+          <div class="idcard-detail">${escapeHtml(data.detail2)}</div>
+          ${data.detail3 ? `<div class="idcard-detail">${escapeHtml(data.detail3)}</div>` : ''}
+        </div>
+      </div>
+      <div class="idcard-footer">পরিচয়পত্র • ${new Date().getFullYear()}</div>
+    </div>`;
+  setTimeout(() => {
+    // বাংলা ফন্ট (Hind Siliguri) সম্পূর্ণ লোড হওয়ার আগেই ক্যাপচার হয়ে গেলে html2canvas একটা
+    // ফলব্যাক ফন্ট দিয়ে আঁকে, যেটা বাংলা যুক্তাক্ষর ঠিকমতো বসাতে পারে না — লেখা ভাঙা/জোড়া
+    // লাগা দেখানোর এটাই কারণ ছিল। তাই এখন ফন্ট পুরোপুরি রেডি হওয়া পর্যন্ত অপেক্ষা করা হচ্ছে।
+    document.fonts.ready.then(() => {
+      // #idCardPrintArea (অফস্ক্রিন র‍্যাপার) width:1000px ফিক্সড — কিন্তু আইডি কার্ড নিজে মাত্র
+      // 320px চওড়া। পুরো র‍্যাপারটা ক্যাপচার করলে বাকি ফাঁকা জায়গাসহ ছবি/PDF তৈরি হয়ে কার্ডটা
+      // ভাঙা/কাটা দেখাতো। তাই এখন শুধু ভেতরের .idcard-sheet এলিমেন্টটাই ক্যাপচার করা হচ্ছে।
+      const sheetEl = document.querySelector("#idCardPrintArea .idcard-sheet");
+      html2canvas(sheetEl, {
+        scale: 3, useCORS: true, x: 0, y: 0, scrollX: 0, scrollY: 0,
+        windowWidth: sheetEl.scrollWidth, windowHeight: sheetEl.scrollHeight
+      }).then(canvas => {
+        const imgData = canvas.toDataURL('image/png');
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: 'portrait', unit: 'px', format: [canvas.width, canvas.height] });
+        pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
+        pdf.save((data.name || 'id-card') + '-আইডি-কার্ড.pdf');
+      }).catch(e => alert('PDF তৈরি করতে সমস্যা হয়েছে: ' + e.message));
+    });
+  }, 60);
+}
+
+// ============ ছাড়পত্র (Transfer Certificate) ============
+let tcView = { cls: null };
+let tcStudentId = null;
+let tcFormOpen = false; // true হলে বোঝাবে একজন নির্দিষ্ট শিক্ষার্থীর ছাড়পত্র ফর্ম খোলা আছে (তখন সার্চ বার লুকানো থাকে)
+let tcData = {};
+const TC_FIELD_DEFS = [
+  { key:'serial', label:'ক্রমিক নং' },
+  { key:'date', label:'তারিখ', type:'date' },
+  { key:'studentName', label:'শিক্ষার্থীর নাম' },
+  { key:'father', label:'পিতার নাম' },
+  { key:'mother', label:'মাতার নাম' },
+  { key:'birthDate', label:'জন্ম তারিখ', type:'date' },
+  { key:'className', label:'শ্রেণী' },
+  { key:'classRoll', label:'শ্রেণী রোল' },
+  { key:'conduct', label:'আচরণ/চরিত্র' },
+  { key:'reason', label:'ছাড়পত্রের কারণ' }
+];
+function renderTransferCertListPage() {
+  tcFormOpen = false;
+  dockSearchBarHome();
+  let html = `
+    <div class="back-row">
+      <button class="back-btn" onclick="tcBack()">‹ ফিরে যান</button>
+      <div style="flex:1;"><div class="back-title">📜 ছাড়পত্র</div></div>
+    </div>
+    <div id="tcSearchSlot"></div>`;
+  if (!tcView.cls) {
+    classOrder.forEach(cls => {
+      const col = classColors[cls];
+      const cnt = studentsOfClass(cls).length;
+      html += `
+        <button class="class-btn" style="border-color:${col.border}" onclick="tcView.cls='${cls}';renderTransferCertListPage();">
+          <div class="left"><span class="class-icon" style="background:${col.badge}">${col.icon}</span>
+            <div><div class="class-name">${cls}</div><div class="class-count">${cnt} জন শিক্ষার্থী</div></div>
+          </div>
+          <span style="font-size:20px;color:${col.badge}">›</span>
+        </button>`;
+    });
+  } else {
+    const students = studentsOfClass(tcView.cls);
+    if (!students.length) html += `<div class="no-result">এই শ্রেণিতে কোনো শিক্ষার্থী নেই</div>`;
+    students.forEach(s => {
+      html += `
+        <button class="cert-student-row" onclick="openTransferCertForm('${s.id}')">
+          <div style="display:flex;align-items:center;gap:12px;"><span class="roll-badge">রোল: ${s.roll||'?'}</span><span style="font-weight:700;">${s.name}</span></div>
+          <span style="font-size:18px;color:#B45309;">›</span>
+        </button>`;
+    });
+  }
+  document.getElementById("stubPage").innerHTML = html;
+  relocateSearchBarInto("tcSearchSlot");
+  updateGlobalSearchVisibility();
+}
+function tcBack() {
+  if (tcView.cls) { tcView.cls = null; renderTransferCertListPage(); return; }
+  closeStubPage();
+}
+function openTransferCertForm(sid) {
+  const s = allStudents.find(x => x.id === sid);
+  if (!s) return;
+  dockSearchBarHome();
+  tcStudentId = sid;
+  tcFormOpen = true;
+  updateGlobalSearchVisibility();
+  const todayStr = new Date().toISOString().slice(0,10);
+  tcData = {
+    serial: '১', date: todayStr,
+    studentName: s.name || '', father: s.father || '', mother: s.motherName || '', birthDate: s.birthDate || '',
+    className: s.className || '', classRoll: s.roll || '',
+    conduct: 'সন্তোষজনক', reason: ''
+  };
+  const page = document.getElementById("stubPage");
+  let html = `
+    <div class="back-row">
+      <button class="back-btn" onclick="renderTransferCertListPage()">‹ তালিকায় ফিরুন</button>
+      <div style="flex:1;"><div class="back-title">ছাড়পত্র তৈরি করুন</div><div class="back-sub">${tcData.studentName}</div></div>
+    </div>
+    <div class="cert-form-section">
+      <div class="cert-form-section-title">সব তথ্য প্রয়োজনে এডিট করে নিন</div>`;
+  TC_FIELD_DEFS.forEach(f => {
+    html += `<div class="form-label">${f.label}</div>
+      <input class="form-input" type="${f.type||'text'}" value="${escapeHtml(tcData[f.key]||'')}" oninput="tcData['${f.key}']=this.value" placeholder="${f.label}" />`;
+  });
+  html += `
+      <button class="cert-download-btn" onclick="generateTransferCertPDF()">📥 PDF তৈরি ও ডাউনলোড করুন</button>
+      <div id="tcPdfStatus" style="font-size:12px;color:#64748B;margin-top:8px;text-align:center;"></div>
+    </div>`;
+  page.innerHTML = html;
+}
+function generateTransferCertPDF() {
+  const status = document.getElementById("tcPdfStatus");
+  if (status) status.textContent = "⏳ PDF তৈরি হচ্ছে...";
+  const addrParts = [schoolInfo.postOffice, schoolInfo.upazila, schoolInfo.district].filter(Boolean);
+  document.getElementById("tcPrintArea").innerHTML = `
+    <div class="cert-sheet">
+      <div class="cert-gov-header">
+        গণপ্রজাতন্ত্রী বাংলাদেশ সরকার<br/>
+        প্রাথমিক ও গণশিক্ষা মন্ত্রণালয়<br/>
+        প্রাথমিক শিক্ষা অধিদপ্তর
+      </div>
+      <div class="cert-school-name">${schoolName}</div>
+      <div class="cert-school-addr">
+        ${addrParts.join(', ')}
+        ${schoolInfo.establishedYear ? ' · স্থাপিত: ' + escapeHtml(schoolInfo.establishedYear) : ''}
+        ${schoolInfo.emisCode ? ' · ইএমআইএস নং: ' + escapeHtml(schoolInfo.emisCode) : ''}
+      </div>
+      <div class="cert-title-box">ছাড়পত্র</div>
+      <div class="cert-meta-row">
+        <div><span class="lbl">ক্রমিক নং: </span><span class="val">${escapeHtml(tcData.serial)}</span></div>
+        <div><span class="lbl">তারিখ: </span><span class="val">${formatDateBn(tcData.date)}</span></div>
+      </div>
+      <div class="cert-body-row">
+        এই মর্মে প্রত্যয়ন করা যাচ্ছে যে, <span class="val">${escapeHtml(tcData.studentName)}</span>,
+        <span class="lbl">পিতা: </span><span class="val">${escapeHtml(tcData.father)}</span>,
+        <span class="lbl">মাতা: </span><span class="val">${escapeHtml(tcData.mother)}</span>,
+        <span class="lbl">জন্ম তারিখ: </span><span class="val">${formatDateBn(tcData.birthDate)}</span>,
+        <span class="lbl">শ্রেণী: </span><span class="val">${escapeHtml(tcData.className)}</span>,
+        <span class="lbl">শ্রেণী রোল: </span><span class="val">${escapeHtml(tcData.classRoll)}</span> —
+        এই বিদ্যালয়ে অধ্যয়নকালীন তার আচরণ/চরিত্র ছিল <span class="val">${escapeHtml(tcData.conduct)}</span>।
+        ${tcData.reason ? `<span class="lbl">ছাড়পত্রের কারণ: </span><span class="val">${escapeHtml(tcData.reason)}</span>। ` : ''}
+        তাকে এই বিদ্যালয় থেকে ছাড়পত্র প্রদান করা হলো। আমি তার সর্বাঙ্গীন মঙ্গল ও সাফল্য কামনা করি।
+      </div>
+      <div class="cert-signoff">
+        <div class="line">শ্রেণি শিক্ষকের স্বাক্ষর ও তারিখ</div>
+        <div style="text-align:center;min-width:260px;">
+          <div class="line" style="margin-top:40px;"></div>
+          <div>প্রধান শিক্ষক</div>
+          <div>${schoolName}</div>
+          <div>${addrParts.join(', ')}</div>
+        </div>
+      </div>
+    </div>`;
+  setTimeout(() => {
+    document.fonts.ready.then(() => {
+      const tcSheetEl = document.getElementById("tcPrintArea");
+      html2canvas(tcSheetEl, {
+        scale: 2, useCORS: true, x: 0, y: 0, scrollX: 0, scrollY: 0,
+        windowWidth: tcSheetEl.scrollWidth, windowHeight: tcSheetEl.scrollHeight
+      }).then(canvas => {
+        const imgData = canvas.toDataURL('image/png');
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: 'landscape', unit: 'px', format: [canvas.width, canvas.height] });
+        pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
+        pdf.save((tcData.studentName || 'শিক্ষার্থী') + '-ছাড়পত্র.pdf');
+        if (status) status.textContent = "✅ PDF ডাউনলোড হয়ে গেছে!";
+      }).catch(e => { if (status) status.textContent = "❌ সমস্যা: " + e.message; });
+    });
+  }, 60);
+}
+
+// ============ শ্রেণি উন্নীতকরণ (Bulk Promotion) ============
+let promoState = { cls: null, exam: 'exam3', rolls: {} };
+function renderBulkPromotionPage() {
+  let html = `
+    <div class="back-row">
+      <button class="back-btn" onclick="promoBack()">‹ ফিরে যান</button>
+      <div style="flex:1;"><div class="back-title">🎓 শ্রেণি উন্নীতকরণ</div></div>
+    </div>`;
+  if (!promoState.cls) {
+    html += `<div style="font-size:13px;color:#64748B;margin-bottom:12px;">যেই শ্রেণি থেকে শিক্ষার্থীদের পরের শ্রেণিতে তুলবে, সেটা বেছে নাও।</div>`;
+    classOrder.forEach(cls => {
+      const col = classColors[cls];
+      const cnt = studentsOfClass(cls).length;
+      html += `
+        <button class="class-btn" style="border-color:${col.border}" onclick="promoState.cls='${cls}';renderBulkPromotionPage();">
+          <div class="left"><span class="class-icon" style="background:${col.badge}">${col.icon}</span>
+            <div><div class="class-name">${cls}</div><div class="class-count">${cnt} জন শিক্ষার্থী</div></div>
+          </div>
+          <span style="font-size:20px;color:${col.badge}">›</span>
+        </button>`;
+    });
+    document.getElementById("stubPage").innerHTML = html;
+    return;
+  }
+
+  const idx = classOrder.indexOf(promoState.cls);
+  const nextCls = classOrder[idx + 1];
+  if (!nextCls) {
+    html += `<div class="no-result">"${promoState.cls}" বিদ্যালয়ের সর্বশেষ শ্রেণি — এর পরে উন্নীত করার আর কোনো শ্রেণি নেই।</div>`;
+    document.getElementById("stubPage").innerHTML = html;
+    return;
+  }
+
+  const subjects = getSubjects(promoState.cls);
+  const students = studentsOfClass(promoState.cls);
+  const meritData = students.map(s => {
+    const examData = (((allResults[s.id]||{})[promoState.cls])||{})[promoState.exam] || null;
+    const total = examData ? calcTotal(examData, subjects) : null;
+    return { ...s, total };
+  }).sort((a,b) => (b.total ?? -1) - (a.total ?? -1));
+
+  meritData.forEach((s, i) => {
+    if (promoState.rolls[s.id] === undefined) promoState.rolls[s.id] = String(i + 1);
+  });
+
+  const examTabs = EXAMS.map(ex => `
+    <button class="exam-tab ${promoState.exam===ex?'active':''}" onclick="promoState.exam='${ex}';promoState.rolls={};renderBulkPromotionPage();">${EXAM_LABELS[ex]}</button>`).join('');
+
+  html += `
+    <div style="font-size:13px;color:#64748B;margin-bottom:10px;">"${promoState.cls}" ➜ "${nextCls}" — মেধাক্রম অনুযায়ী রোল বসানো আছে, প্রয়োজনে বদলে দাও।</div>
+    <div class="exam-tabs">${examTabs}</div>`;
+
+  meritData.forEach((s, i) => {
+    html += `
+      <div class="promo-row">
+        <div class="promo-rank">${i+1}</div>
+        <div class="promo-name">${s.name}${s.total===null?' <span style="font-weight:400;color:#94A3B8;font-size:11px;">(ফলাফল নেই)</span>':''}</div>
+        <input class="promo-roll-input" type="number" value="${promoState.rolls[s.id]}" oninput="promoState.rolls['${s.id}']=this.value" />
+      </div>`;
+  });
+
+  html += `
+    <button class="cert-download-btn" style="margin-top:14px;" onclick="applyBulkPromotion('${nextCls}')">✅ "${nextCls}"-এ উন্নীত করুন</button>
+    <div id="promoStatus" style="font-size:12px;color:#64748B;margin-top:8px;text-align:center;"></div>`;
+
+  document.getElementById("stubPage").innerHTML = html;
+}
+function promoBack() {
+  if (promoState.cls) { promoState.cls = null; promoState.rolls = {}; renderBulkPromotionPage(); return; }
+  closeStubPage();
+}
+function applyBulkPromotion(nextCls) {
+  requirePassword(() => {
+    const fromCls = promoState.cls;
+    if (!confirm(`"${fromCls}"-এর সব শিক্ষার্থীকে "${nextCls}"-এ উন্নীত করা হবে। এটা পূর্বাবস্থায় ফেরানো যাবে না। এগিয়ে যাবেন?`)) return;
+    const status = document.getElementById("promoStatus");
+    if (status) status.textContent = "⏳ আপডেট হচ্ছে...";
+    const ids = Object.keys(promoState.rolls);
+    Promise.all(ids.map(id =>
+      db.collection("students").doc(id).update({ className: nextCls, roll: promoState.rolls[id] })
+    )).then(() => {
+      logActivity(`"${fromCls}" থেকে ${ids.length} জন শিক্ষার্থীকে "${nextCls}"-এ উন্নীত করা হয়েছে`);
+      if (status) status.textContent = "✅ সম্পন্ন হয়েছে!";
+      promoState = { cls: null, exam: 'exam3', rolls: {} };
+      setTimeout(() => renderBulkPromotionPage(), 700);
+    }).catch(e => { if (status) status.textContent = "❌ সমস্যা: " + e.message; });
+  });
+}
+
+// ============ ইভেন্ট/ছবি গ্যালারি ============
+let addingGalleryEvent = false;
+let galleryEvents = [];
+function renderGalleryPage() {
+  let html = `
+    <div class="back-row">
+      <button class="back-btn" onclick="closeStubPage()">‹ ফিরে যান</button>
+      <div style="flex:1;"><div class="back-title">🖼️ ইভেন্ট/ছবি গ্যালারি</div></div>
+    </div>`;
+
+  if (addingGalleryEvent) {
+    html += `
+      <div class="add-card">
+        <div class="add-title">নতুন ইভেন্ট যোগ করুন</div>
+        <div style="text-align:center;margin-bottom:10px;">
+          <div id="galleryPhotoPreviewWrap"></div>
+          <input type="file" id="galleryPhotoInput" accept="image/*" style="display:none;" onchange="uploadGalleryPhoto(this)" />
+          <button type="button" class="btn-secondary" onclick="document.getElementById('galleryPhotoInput').click()">🖼️ ছবি নির্বাচন করুন</button>
+          <div id="galleryPhotoStatus" style="font-size:12px;color:#64748B;margin-top:6px;"></div>
+        </div>
+        <div class="form-label">শিরোনাম</div>
+        <input class="form-input" id="gTitle" placeholder="যেমনঃ বার্ষিক ক্রীড়া প্রতিযোগিতা" />
+        <div class="form-label">বিস্তারিত</div>
+        <textarea class="form-input" id="gDesc" rows="3" placeholder="সংক্ষিপ্ত বিবরণ লিখুন" style="resize:vertical;"></textarea>
+        <div class="btn-row">
+          <button class="btn-primary" onclick="saveGalleryEvent()">যোগ করুন</button>
+          <button class="btn-secondary" onclick="addingGalleryEvent=false;tempGalleryPhotoURL='';renderGalleryPage();">বাতিল</button>
+        </div>
+      </div>`;
+  } else {
+    html += `<button class="add-student-trigger" onclick="requirePassword(()=>{addingGalleryEvent=true;tempGalleryPhotoURL='';renderGalleryPage();})">+ নতুন ইভেন্ট যোগ করুন</button>`;
+    if (!galleryEvents.length) {
+      html += `<div class="no-result" style="margin-top:12px;">এখনো কোনো ইভেন্ট যোগ করা হয়নি</div>`;
+    } else {
+      galleryEvents.slice().sort((a,b)=> new Date(b.createdAt)-new Date(a.createdAt)).forEach(ev => {
+        html += `
+          <div class="gallery-card">
+            ${ev.photoURL ? `<img src="${ev.photoURL}" />` : ''}
+            <div class="gallery-card-body">
+              <div class="gallery-card-title">${escapeHtml(ev.title)}</div>
+              <div class="gallery-card-desc">${escapeHtml(ev.description||'')}</div>
+              <div class="gallery-card-date">${formatLogTime(ev.createdAt)}</div>
+            </div>
+          </div>`;
+      });
+    }
+  }
+  document.getElementById("stubPage").innerHTML = html;
+}
+let tempGalleryPhotoURL = '';
+function uploadGalleryPhoto(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const status = document.getElementById("galleryPhotoStatus");
+  uploadImageToImgBB(file, status).then(url => {
+    tempGalleryPhotoURL = url;
+    const wrap = document.getElementById("galleryPhotoPreviewWrap");
+    if (wrap) wrap.innerHTML = `<img src="${url}" style="width:100%;max-height:160px;object-fit:cover;border-radius:10px;margin-bottom:8px;" />`;
+  }).catch(() => {});
+}
+function saveGalleryEvent() {
+  const title = document.getElementById("gTitle").value.trim();
+  if (!title) { alert("শিরোনাম দিন!"); return; }
+  db.collection("galleryEvents").add({
+    title,
+    description: document.getElementById("gDesc").value.trim(),
+    photoURL: tempGalleryPhotoURL,
+    createdAt: new Date().toISOString()
+  }).then(() => {
+    logActivity(`নতুন গ্যালারি ইভেন্ট যোগ হয়েছে: "${title}"`);
+    addingGalleryEvent = false;
+    tempGalleryPhotoURL = '';
+  }).catch(e => alert("সমস্যা: " + e.message));
+}
+db.collection("galleryEvents").onSnapshot(snap => {
+  galleryEvents = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  if (stubPageKey === 'gallery') renderGalleryPage();
+});
+
+// ============ এক্সেল এক্সপোর্ট ============
+function renderCsvExportPage() {
+  document.getElementById("stubPage").innerHTML = `
+    <div class="back-row">
+      <button class="back-btn" onclick="closeStubPage()">‹ ফিরে যান</button>
+      <div style="flex:1;"><div class="back-title">📊 এক্সেল এক্সপোর্ট</div></div>
+    </div>
+    <div class="school-info-card">
+      <button class="teacher-main-btn" style="margin-bottom:12px;" onclick="exportStudentsExcel()">
+        <div class="left"><span class="teacher-icon">🧑‍🎓</span><div><div class="teacher-main-label">শিক্ষার্থী তালিকা</div><div class="teacher-main-sub">সব ক্লাসের সব শিক্ষার্থী</div></div></div>
+        <span>📥</span>
+      </button>
+      <button class="teacher-main-btn" style="margin-bottom:12px;" onclick="exportTeachersExcel()">
+        <div class="left"><span class="teacher-icon">👨‍🏫</span><div><div class="teacher-main-label">শিক্ষক তালিকা</div></div></div>
+        <span>📥</span>
+      </button>
+      <button class="teacher-main-btn" style="margin-bottom:0;" onclick="exportResultsExcel()">
+        <div class="left"><span class="teacher-icon">📋</span><div><div class="teacher-main-label">রেজাল্ট (সব ক্লাস)</div></div></div>
+        <span>📥</span>
+      </button>
+    </div>`;
+}
+function exportStudentsExcel() {
+  const rows = allStudents.map(s => ({
+    'শ্রেণী': s.className||'', 'রোল': s.roll||'', 'নাম': s.name||'', 'বাবার নাম': s.father||'',
+    'মায়ের নাম': s.motherName||'', 'জন্ম তারিখ': s.birthDate||'', 'জন্ম নিবন্ধন': s.birthRegNo||'', 'ফোন': s.phone||''
+  }));
+  const ws = XLSX.utils.json_to_sheet(rows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Students");
+  XLSX.writeFile(wb, "শিক্ষার্থী-তালিকা.xlsx");
+  logActivity("শিক্ষার্থী তালিকা এক্সেল এক্সপোর্ট করা হয়েছে");
+}
+function exportTeachersExcel() {
+  const rows = allTeachers.map(t => ({
+    'নাম': t.name||'', 'পদবী': t.designation||'', 'শিক্ষাগত যোগ্যতা': t.qualification||'', 'ফোন': t.phone||''
+  }));
+  const ws = XLSX.utils.json_to_sheet(rows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Teachers");
+  XLSX.writeFile(wb, "শিক্ষক-তালিকা.xlsx");
+  logActivity("শিক্ষক তালিকা এক্সেল এক্সপোর্ট করা হয়েছে");
+}
+function exportResultsExcel() {
+  const rows = [];
+  allStudents.forEach(s => {
+    const subjects = getSubjects(s.className);
+    EXAMS.forEach(ex => {
+      const examData = (((allResults[s.id]||{})[s.className])||{})[ex];
+      if (!examData) return;
+      const total = calcTotal(examData, subjects);
+      const row = { 'শ্রেণী': s.className, 'রোল': s.roll, 'নাম': s.name, 'পরীক্ষা': EXAM_LABELS[ex] };
+      subjects.forEach(sub => { row[sub.name] = examData[sub.name] ?? ''; });
+      row['মোট'] = total ?? '';
+      rows.push(row);
+    });
+  });
+  const ws = XLSX.utils.json_to_sheet(rows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Results");
+  XLSX.writeFile(wb, "রেজাল্ট.xlsx");
+  logActivity("রেজাল্ট এক্সেল এক্সপোর্ট করা হয়েছে");
+}
+
+// ============ এক্সেল থেকে শিক্ষার্থী ইমপোর্ট ============
+let excelImportRows = [];
+let excelImportClass = null;
+function renderExcelImportPage() {
+  let html = `
+    <div class="back-row">
+      <button class="back-btn" onclick="closeStubPage()">‹ ফিরে যান</button>
+      <div style="flex:1;"><div class="back-title">📥 এক্সেল থেকে ইমপোর্ট</div></div>
+    </div>
+    <div class="school-info-card">
+      <div style="font-size:13px;color:#64748B;margin-bottom:12px;">এক্সেল ফাইলে এই কলামগুলো থাকতে হবে (ঠিক এই ক্রমে না হলেও চলবে): <b>রোল, নাম, বাবার নাম, মায়ের নাম, জন্ম তারিখ, ফোন</b></div>
+      <div class="form-label">কোন শ্রেণিতে যোগ হবে</div>
+      <select class="form-input class-select" id="excelImportClassSelect" onchange="excelImportClass=this.value;">
+        <option value="">— শ্রেণি নির্বাচন করুন —</option>
+        ${classOrder.map(c=>`<option value="${c}">${c}</option>`).join('')}
+      </select>
+      <input type="file" id="excelImportFileInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleExcelImportFile(this)" />
+      <button class="btn-secondary" onclick="document.getElementById('excelImportFileInput').click()">📁 এক্সেল ফাইল বাছাই করুন</button>
+      <div id="excelImportPreview" style="margin-top:14px;"></div>
+    </div>`;
+  document.getElementById("stubPage").innerHTML = html;
+}
+function handleExcelImportFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const wb = XLSX.read(e.target.result, { type: 'array' });
+    const sheet = wb.Sheets[wb.SheetNames[0]];
+    const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+    excelImportRows = rows.map(r => ({
+      roll: String(r['রোল'] ?? r['Roll'] ?? ''),
+      name: String(r['নাম'] ?? r['Name'] ?? ''),
+      father: String(r['বাবার নাম'] ?? r['Father'] ?? ''),
+      motherName: String(r['মায়ের নাম'] ?? r['Mother'] ?? ''),
+      birthDate: String(r['জন্ম তারিখ'] ?? r['Birth Date'] ?? ''),
+      birthRegNo: String(r['জন্ম নিবন্ধন'] ?? r['Birth Reg No'] ?? ''),
+      phone: String(r['ফোন'] ?? r['Phone'] ?? '')
+    })).filter(r => r.name.trim());
+    renderExcelImportPreview();
+  };
+  reader.readAsArrayBuffer(file);
+}
+function renderExcelImportPreview() {
+  const wrap = document.getElementById("excelImportPreview");
+  if (!wrap) return;
+  if (!excelImportRows.length) { wrap.innerHTML = `<div class="no-result">ফাইলে কোনো বৈধ সারি পাওয়া যায়নি</div>`; return; }
+  wrap.innerHTML = `
+    <div style="font-size:13px;color:#059669;font-weight:700;margin-bottom:8px;">${excelImportRows.length} জন শিক্ষার্থী পাওয়া গেছে —</div>
+    ${excelImportRows.slice(0,5).map(r => `<div class="school-info-row"><div class="school-info-row-label">${escapeHtml(r.name)}</div><div class="school-info-row-value">রোল: ${escapeHtml(r.roll)}</div></div>`).join('')}
+    ${excelImportRows.length>5 ? `<div style="font-size:12px;color:#94A3B8;margin:6px 0;">...আরো ${excelImportRows.length-5} জন</div>` : ''}
+    <button class="cert-download-btn" style="margin-top:10px;" onclick="confirmExcelImport()">✅ আমদানি করুন</button>
+    <div id="excelImportStatus" style="font-size:12px;color:#64748B;margin-top:8px;text-align:center;"></div>`;
+}
+function confirmExcelImport() {
+  if (!excelImportClass) { alert("আগে শ্রেণি নির্বাচন করুন!"); return; }
+  requirePassword(() => {
+    const status = document.getElementById("excelImportStatus");
+    if (status) status.textContent = "⏳ আমদানি হচ্ছে...";
+    Promise.all(excelImportRows.map(r =>
+      db.collection("students").add({ ...r, className: excelImportClass })
+    )).then(() => {
+      logActivity(`এক্সেল থেকে ${excelImportRows.length} জন শিক্ষার্থী "${excelImportClass}"-এ যোগ হয়েছে`);
+      if (status) status.textContent = "✅ সম্পন্ন হয়েছে!";
+      excelImportRows = [];
+      setTimeout(() => renderExcelImportPage(), 700);
+    }).catch(e => { if (status) status.textContent = "❌ সমস্যা: " + e.message; });
+  });
+}
+
+// ============ ডাটা ব্যাকআপ/রিস্টোর ============
+const BACKUP_COLLECTIONS = ['students','teachers','results','settings','galleryEvents','activityLog'];
+function renderBackupRestorePage() {
+  document.getElementById("stubPage").innerHTML = `
+    <div class="back-row">
+      <button class="back-btn" onclick="closeStubPage()">‹ ফিরে যান</button>
+      <div style="flex:1;"><div class="back-title">☁️ ডাটা ব্যাকআপ/রিস্টোর</div></div>
+    </div>
+    <div class="school-info-card">
+      <div class="school-info-card-title"><span>ব্যাকআপ নিন</span></div>
+      <div style="font-size:13px;color:#64748B;margin-bottom:12px;">পুরো স্কুলের সব ডাটা (শিক্ষার্থী, শিক্ষক, রেজাল্ট, স্কুলের তথ্য) একটা ফাইলে ডাউনলোড হবে। এই ফাইলটা নিরাপদ জায়গায় রেখে দাও।</div>
+      <button class="cert-download-btn" onclick="requireMasterPassword(downloadBackup)">📥 এখনই ব্যাকআপ ডাউনলোড করুন</button>
+    </div>
+    <div class="school-info-card">
+      <div class="school-info-card-title"><span>রিস্টোর করুন</span></div>
+      <div style="font-size:13px;color:#DC2626;font-weight:600;margin-bottom:12px;">⚠️ সতর্কতা: রিস্টোর করলে বর্তমান সব ডাটা মুছে গিয়ে ব্যাকআপ ফাইলের ডাটা বসে যাবে। এটা পূর্বাবস্থায় ফেরানো যাবে না — মাস্টার পাসওয়ার্ড লাগবে।</div>
+      <input type="file" id="restoreFileInput" accept=".json" style="display:none;" onchange="handleRestoreFile(this)" />
+      <button class="btn-secondary" onclick="requireMasterPassword(()=>document.getElementById('restoreFileInput').click())">📁 ব্যাকআপ ফাইল বাছাই করে রিস্টোর করুন</button>
+      <div id="restoreStatus" style="font-size:12px;color:#64748B;margin-top:8px;text-align:center;"></div>
+    </div>`;
+}
+function downloadBackup() {
+  const backup = {};
+  const promises = BACKUP_COLLECTIONS.map(col =>
+    db.collection(col).get().then(snap => {
+      backup[col] = {};
+      snap.docs.forEach(d => { backup[col][d.id] = d.data(); });
+    }).catch(() => { backup[col] = {}; })
+  );
+  Promise.all(promises).then(() => {
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'school-backup-' + new Date().toISOString().slice(0,10) + '.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    logActivity("ডাটা ব্যাকআপ ডাউনলোড করা হয়েছে");
+  });
+}
+function handleRestoreFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  if (!confirm("বর্তমান সব ডাটা মুছে ব্যাকআপ ফাইলের ডাটা বসানো হবে। নিশ্চিত?")) return;
+  const status = document.getElementById("restoreStatus");
+  if (status) status.textContent = "⏳ পড়া হচ্ছে...";
+  const reader = new FileReader();
+  reader.onload = e => {
+    let backup;
+    try { backup = JSON.parse(e.target.result); }
+    catch (err) { if (status) status.textContent = "❌ ফাইলটা সঠিক ব্যাকআপ ফাইল না।"; return; }
+    if (status) status.textContent = "⏳ রিস্টোর হচ্ছে...";
+    const writes = [];
+    BACKUP_COLLECTIONS.forEach(col => {
+      const docs = backup[col] || {};
+      Object.keys(docs).forEach(id => {
+        writes.push(db.collection(col).doc(id).set(docs[id]));
+      });
+    });
+    Promise.all(writes).then(() => {
+      logActivity("ব্যাকআপ থেকে ডাটা রিস্টোর করা হয়েছে");
+      if (status) status.textContent = "✅ রিস্টোর সম্পন্ন হয়েছে!";
+    }).catch(err => { if (status) status.textContent = "❌ সমস্যা: " + err.message; });
+  };
+  reader.readAsText(file);
 }
 
 function openClass(cls) {
@@ -926,10 +2200,13 @@ function goBackHome() {
   currentClass = null; currentStudentId = null;
   editingStudentId = null; addingStudent = false;
   editingTeacherId = null; addingTeacher = false;
-  editingResultExam = null;
+  editingResultExam = null; editingSchoolInfo = false;
+  schoolInfoEdit = { student:false, infra:false, furniture:false, washroom:false, ict:false };
   currentPage = 'home';
   hideAllPages();
   document.getElementById("homePage").classList.remove("hidden");
+  dockSearchBarHome();
+  updateGlobalSearchVisibility();
   updateSubtitle();
   renderHome();
 }
@@ -949,6 +2226,7 @@ function renderStudentPage() {
   const col = classColors[currentClass];
   const students = studentsOfClass(currentClass);
   const subjects = getSubjects(currentClass);
+  const isGuest = authRole === 'guest';
 
   let html = `
     <div class="back-row">
@@ -957,22 +2235,49 @@ function renderStudentPage() {
         <div class="back-title">${currentClass}</div>
         <div class="back-sub">${students.length} জন শিক্ষার্থী</div>
       </div>
+      ${(!isGuest && currentClass === 'পঞ্চম শ্রেণী') ? `<button class="cert-trigger-btn" onclick="openCertificateListPage()">📜 প্রত্যয়নপত্র</button>` : ''}
     </div>
-    <button class="merit-trigger-btn" onclick="openMeritPage()">🏆 মেধাতালিকা ও ফলাফল দেখুন</button>`;
+    ${isGuest ? '' : `<button class="merit-trigger-btn" onclick="openMeritPage()">🏆 মেধাতালিকা ও ফলাফল দেখুন</button>`}`;
 
   if (!students.length) html += `<div class="no-result">এই শ্রেণীতে কোনো শিক্ষার্থী নেই</div>`;
 
   students.forEach(s => {
+    if (isGuest) {
+      // অতিথি হিসেবে শুধু রোল আর নাম দেখা যাবে — বাকি কোনো তথ্য, ছবি, কল বাটন বা অ্যাকশন বাটন না
+      html += `
+        <div class="student-card" style="border-left:4px solid ${col.badge}">
+          <div class="student-top">
+            <div class="student-info">
+              <div class="roll-badge">রোল: ${s.roll||'?'}</div>
+              <div class="name">${escapeHtml(s.name)}</div>
+            </div>
+          </div>
+        </div>`;
+      return;
+    }
     if (editingStudentId === s.id) {
       html += `
         <div class="edit-card">
           <div class="edit-title">✏️ তথ্য সম্পাদনা</div>
+          <div style="text-align:center;margin-bottom:10px;">
+            <img id="studentPhotoPreview_${s.id}" src="${s.photoURL||''}" style="width:84px;height:84px;border-radius:50%;object-fit:cover;background:#EEF2FF;display:${s.photoURL?'block':'none'};margin:0 auto 8px;border:2px solid #E2E8F0;" />
+            <div id="studentPhotoPlaceholder_${s.id}" style="display:${s.photoURL?'none':'flex'};width:84px;height:84px;border-radius:50%;background:#EEF2FF;align-items:center;justify-content:center;font-size:34px;margin:0 auto 8px;">🧑‍🎓</div>
+            <input type="file" id="studentPhotoInput_${s.id}" accept="image/*" style="display:none;" onchange="uploadStudentPhoto(this,'${s.id}')" />
+            <button type="button" class="btn-secondary" style="max-width:200px;margin:0 auto;display:block;" onclick="document.getElementById('studentPhotoInput_${s.id}').click()">🖼️ ছবি আপলোড/পরিবর্তন</button>
+            <div id="studentPhotoStatus_${s.id}" style="font-size:12px;color:#64748B;margin-top:6px;"></div>
+          </div>
           <div class="form-label">রোল নম্বর</div>
           <input class="form-input" id="eRoll" type="number" value="${s.roll||''}" placeholder="রোল নম্বর" />
           <div class="form-label">শিক্ষার্থীর নাম</div>
           <input class="form-input" id="eName" value="${s.name}" placeholder="শিক্ষার্থীর নাম" />
           <div class="form-label">বাবার নাম</div>
           <input class="form-input" id="eFather" value="${s.father||''}" placeholder="বাবার নাম" />
+          <div class="form-label">মায়ের নাম</div>
+          <input class="form-input" id="eMother" value="${s.motherName||''}" placeholder="মায়ের নাম" />
+          <div class="form-label">জন্ম তারিখ</div>
+          <input class="form-input" id="eBirthDate" type="date" value="${s.birthDate||''}" placeholder="জন্ম তারিখ" />
+          <div class="form-label">জন্ম নিবন্ধন নম্বর</div>
+          <input class="form-input" id="eBirthRegNo" value="${s.birthRegNo||''}" placeholder="জন্ম নিবন্ধন নম্বর" />
           <div class="form-label">ফোন নাম্বার</div>
           <input class="form-input" id="ePhone" type="tel" value="${s.phone||''}" placeholder="ফোন নাম্বার" />
           <div class="form-label">শ্রেণী পরিবর্তন</div>
@@ -985,13 +2290,20 @@ function renderStudentPage() {
           </div>
         </div>`;
     } else {
+      const photoHtml = s.photoURL
+        ? `<img src="${s.photoURL}" style="width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid ${col.badge};flex-shrink:0;" />`
+        : `<div style="width:56px;height:56px;border-radius:50%;background:#EEF2FF;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;border:2px solid ${col.badge};">🧑‍🎓</div>`;
       html += `
         <div class="student-card" style="border-left:4px solid ${col.badge}">
           <div class="student-top">
+            ${photoHtml}
             <div class="student-info">
               <div class="roll-badge">রোল: ${s.roll||'?'}</div>
               <div class="name">${s.name}</div>
               <div class="father">পিতা: ${s.father||''}</div>
+              <div class="father">মাতা: ${s.motherName||''}</div>
+              <div class="phone-num">${s.birthDate ? formatBirthDate(s.birthDate) : ''}</div>
+              ${s.birthRegNo ? `<div class="phone-num">${s.birthRegNo}</div>` : ''}
               <div class="phone-num">${s.phone||''}</div>
             </div>
             <div class="call-wrap">
@@ -1007,7 +2319,7 @@ function renderStudentPage() {
     }
   });
 
-  if (addingStudent) {
+  if (!isGuest && addingStudent) {
     html += `
       <div class="add-card">
         <div class="add-title">নতুন শিক্ষার্থী</div>
@@ -1017,6 +2329,12 @@ function renderStudentPage() {
         <input class="form-input" id="aName" placeholder="শিক্ষার্থীর নাম" />
         <div class="form-label">বাবার নাম</div>
         <input class="form-input" id="aFather" placeholder="বাবার নাম" />
+        <div class="form-label">মায়ের নাম</div>
+        <input class="form-input" id="aMother" placeholder="মায়ের নাম" />
+        <div class="form-label">জন্ম তারিখ</div>
+        <input class="form-input" id="aBirthDate" type="date" placeholder="জন্ম তারিখ" />
+        <div class="form-label">জন্ম নিবন্ধন নম্বর</div>
+        <input class="form-input" id="aBirthRegNo" placeholder="জন্ম নিবন্ধন নম্বর" />
         <div class="form-label">ফোন নাম্বার</div>
         <input class="form-input" id="aPhone" type="tel" placeholder="ফোন নাম্বার" />
         <div class="btn-row">
@@ -1024,11 +2342,18 @@ function renderStudentPage() {
           <button class="btn-secondary" onclick="cancelAddStudent()">বাতিল</button>
         </div>
       </div>`;
-  } else {
+  } else if (!isGuest) {
     html += `<button class="add-student-trigger" onclick="showAddStudent()">+ নতুন শিক্ষার্থী যোগ করুন</button>`;
   }
 
   document.getElementById("studentPage").innerHTML = html;
+}
+
+function formatBirthDate(dateStr) {
+  // dateStr আসে YYYY-MM-DD ফরম্যাটে (HTML date input থেকে), বাংলা/সহজ ফরম্যাটে দেখানোর জন্য
+  const parts = (dateStr||'').split('-');
+  if (parts.length !== 3) return dateStr||'';
+  return parts[2] + '/' + parts[1] + '/' + parts[0];
 }
 
 function startStudentEdit(id) { requirePassword(() => { editingStudentId = id; addingStudent = false; renderStudentPage(); }); }
@@ -1037,10 +2362,13 @@ function saveStudent(id) {
   const roll = String(parseInt(document.getElementById("eRoll").value)||9999);
   const name = document.getElementById("eName").value.trim();
   const father = document.getElementById("eFather").value.trim();
+  const motherName = document.getElementById("eMother").value.trim();
+  const birthDate = document.getElementById("eBirthDate").value;
+  const birthRegNo = document.getElementById("eBirthRegNo").value.trim();
   const phone = document.getElementById("ePhone").value.trim();
   const newClass = document.getElementById("eClass").value;
   if (!name) return;
-  db.collection("students").doc(id).update({ roll, name, father, phone, className: newClass })
+  db.collection("students").doc(id).update({ roll, name, father, motherName, birthDate, birthRegNo, phone, className: newClass })
     .then(() => { editingStudentId = null; currentClass = newClass; renderStudentPage(); })
     .catch(e => alert("সমস্যা: " + e.message));
 }
@@ -1061,9 +2389,12 @@ function addStudent() {
     roll: String(parseInt(document.getElementById("aRoll").value)||9999),
     name,
     father: document.getElementById("aFather").value.trim(),
+    motherName: document.getElementById("aMother").value.trim(),
+    birthDate: document.getElementById("aBirthDate").value,
+    birthRegNo: document.getElementById("aBirthRegNo").value.trim(),
     phone: document.getElementById("aPhone").value.trim(),
     className: currentClass
-  }).then(() => { addingStudent = false; }).catch(e => alert("সমস্যা: " + e.message));
+  }).then(() => { addingStudent = false; renderStudentPage(); }).catch(e => alert("সমস্যা: " + e.message));
 }
 
 // ============ STUDENT RESULT PAGE ============
@@ -1544,6 +2875,511 @@ function saveSubjectSetup() {
 }
 
 // ============ TEACHER PAGE ============
+// ============ স্কুলের তথ্য পেজ ============
+function openSchoolInfoPage() {
+  currentPage = 'schoolInfo'; editingSchoolInfo = false;
+  schoolInfoEdit = { student:false, infra:false, furniture:false, washroom:false, ict:false };
+  hideAllPages();
+  document.getElementById("schoolInfoPage").classList.remove("hidden");
+  history.pushState({ page:'schoolInfo' }, '');
+  updateSubtitle();
+  renderSchoolInfoPage();
+}
+
+function renderSchoolInfoPage() {
+  const headTeacher = allTeachers.find(t => isHeadTeacher(t.designation)) || allTeachers.find(t => isActingHead(t.designation));
+
+  let html = `
+    <div class="back-row">
+      <button class="back-btn" onclick="goBackHome()">‹ ফিরে যান</button>
+      <div style="flex:1;">
+        <div class="back-title">স্কুলের তথ্য</div>
+      </div>
+    </div>
+
+    <div class="school-banner-wrap">
+      ${schoolInfo.bannerURL
+        ? `<img src="${schoolInfo.bannerURL}" />`
+        : `<div class="school-banner-placeholder">🏫</div>`}
+      <input type="file" id="schoolBannerInput" accept="image/*" style="display:none;" onchange="uploadSchoolBanner(this)" />
+      <button class="school-banner-edit-btn" onclick="requirePassword(() => document.getElementById('schoolBannerInput').click())" title="কভার ছবি পরিবর্তন">✏️</button>
+    </div>
+    <div id="schoolBannerStatus" style="font-size:12px;color:#64748B;margin:-8px 0 12px 4px;"></div>
+
+    <div class="school-info-card">
+      <div class="school-info-card-title">
+        <span>মৌলিক তথ্য</span>
+        <button class="school-info-edit-icon" onclick="requirePassword(() => { editingSchoolInfo = true; renderSchoolInfoPage(); })">✏️</button>
+      </div>`;
+
+  if (editingSchoolInfo) {
+    html += `<div class="form-label">প্রধান শিক্ষক</div>
+      <div style="font-size:13px;color:#64748B;margin-bottom:10px;">প্রধান শিক্ষকের নাম "শিক্ষক তালিকা" থেকে নেওয়া হয় — এখানে আলাদা করে দেওয়ার দরকার নেই।</div>`;
+    SCHOOL_INFO_FIELDS.forEach(f => {
+      html += `<div class="form-label">${f.label}</div>
+        <input class="form-input" id="si_${f.key}" value="${escapeHtml(schoolInfo[f.key]||'')}" placeholder="${f.label}" />`;
+    });
+    html += `
+      <div class="btn-row">
+        <button class="btn-primary" onclick="saveSchoolInfo()">সেভ করুন</button>
+        <button class="btn-secondary" onclick="editingSchoolInfo=false;renderSchoolInfoPage();">বাতিল</button>
+      </div>`;
+  } else {
+    html += infoRow('প্রধান শিক্ষক', headTeacher ? headTeacher.name : 'শূন্য পদ');
+    SCHOOL_INFO_FIELDS.forEach(f => {
+      html += infoRow(f.label, schoolInfo[f.key] ? escapeHtml(schoolInfo[f.key]) : '—');
+    });
+  }
+  html += `</div>`;
+
+  // ছাত্র-ছাত্রীর তথ্য
+  html += `<div class="school-info-card">
+    <div class="school-info-card-title"><span>${INFO_SECTIONS.student.title}</span>
+      <button class="school-info-edit-icon" onclick="startInfoSectionEdit('student')">✏️</button>
+    </div>`;
+  html += infoRow('মোট ছাত্র-ছাত্রী (অটোমেটিক)', allStudents.length);
+  html += renderInfoSectionFields('student');
+  html += `</div>`;
+
+  // শিক্ষক-শিক্ষিকার তথ্য (পুরোটাই অটোমেটিক হিসাব করা, এডিট করার কিছু নেই)
+  html += `<div class="school-info-card">
+    <div class="school-info-card-title"><span>শিক্ষক-শিক্ষিকার তথ্য</span></div>`;
+  html += infoRow('অনুমোদিত পদ', MAX_TEACHERS);
+  html += infoRow('সক্রিয় পদ', allTeachers.length);
+  html += infoRow('শূন্য পদ', Math.max(0, MAX_TEACHERS - allTeachers.length));
+  html += `</div>`;
+
+  // অবকাঠামোগত তথ্য
+  html += `<div class="school-info-card">
+    <div class="school-info-card-title"><span>${INFO_SECTIONS.infra.title}</span>
+      <button class="school-info-edit-icon" onclick="startInfoSectionEdit('infra')">✏️</button>
+    </div>`;
+  html += renderInfoSectionFields('infra');
+  html += `</div>`;
+
+  // আসবাবপত্রের তথ্য (সারাংশ + ধরন অনুযায়ী তালিকা)
+  html += `<div class="school-info-card">
+    <div class="school-info-card-title"><span>${INFO_SECTIONS.furniture.title}</span>
+      <button class="school-info-edit-icon" onclick="startInfoSectionEdit('furniture')">✏️</button>
+    </div>`;
+  html += renderInfoSectionFields('furniture');
+  html += renderTypeCountList('furniture', schoolInfo.furnitureTypes, tempFurnitureTypes, schoolInfoEdit.furniture);
+  html += `</div>`;
+
+  // ওয়াশরুম/টয়লেট তথ্য
+  html += `<div class="school-info-card">
+    <div class="school-info-card-title"><span>${INFO_SECTIONS.washroom.title}</span>
+      <button class="school-info-edit-icon" onclick="startInfoSectionEdit('washroom')">✏️</button>
+    </div>`;
+  html += renderInfoSectionFields('washroom');
+  html += `</div>`;
+
+  // আইসিটি সরঞ্জাম তথ্য (সাধারণ তথ্য + সরঞ্জামের তালিকা)
+  html += `<div class="school-info-card">
+    <div class="school-info-card-title"><span>${INFO_SECTIONS.ict.title}</span>
+      <button class="school-info-edit-icon" onclick="startInfoSectionEdit('ict')">✏️</button>
+    </div>`;
+  html += renderInfoSectionFields('ict');
+  html += renderTypeCountList('ict', schoolInfo.ictEquipment, tempIctEquipment, schoolInfoEdit.ict);
+  html += `</div>`;
+
+  document.getElementById("schoolInfoPage").innerHTML = html;
+}
+
+// একটা তথ্য-সারি (লেবেল বাম পাশে, মান ডান পাশে) — সব কার্ডে একই ফরম্যাট বজায় রাখার জন্য
+function infoRow(label, value) {
+  return `<div class="school-info-row">
+    <div class="school-info-row-label">${label}</div>
+    <div class="school-info-row-value">${value}</div>
+  </div>`;
+}
+
+// ============ জেনেরিক ফিল্ড কার্ড রেন্ডারার ============
+function renderInfoSectionFields(sectionKey) {
+  const section = INFO_SECTIONS[sectionKey];
+  const editing = schoolInfoEdit[sectionKey];
+  let html = '';
+  if (editing) {
+    section.fields.forEach(f => {
+      const val = schoolInfo[f.key] || '';
+      if (f.yesno) {
+        html += `<div class="form-label">${f.label}</div>
+          <select class="form-input class-select" id="si2_${sectionKey}_${f.key}">
+            <option value="">— নির্বাচন করুন —</option>
+            <option value="হ্যাঁ" ${val==='হ্যাঁ'?'selected':''}>হ্যাঁ</option>
+            <option value="না" ${val==='না'?'selected':''}>না</option>
+          </select>`;
+      } else {
+        html += `<div class="form-label">${f.label}</div>
+          <input class="form-input" id="si2_${sectionKey}_${f.key}" value="${escapeHtml(val)}" placeholder="${f.label}" />`;
+      }
+    });
+  } else {
+    section.fields.forEach(f => {
+      html += infoRow(f.label, schoolInfo[f.key] ? escapeHtml(schoolInfo[f.key]) : '—');
+    });
+  }
+  return html;
+}
+
+// ============ ধরন-সংখ্যা তালিকা (আসবাবপত্র / আইসিটি সরঞ্জাম) — যোগ/বাদ দেওয়া যায় ============
+function renderTypeCountList(sectionKey, savedList, tempList, editing) {
+  const label = sectionKey === 'furniture' ? 'আসবাবপত্রের ধরন অনুযায়ী সংখ্যা' : 'সরঞ্জামের ধরন অনুযায়ী সংখ্যা';
+  let html = `<div class="form-label" style="margin-top:14px;">${label}</div>`;
+  if (editing) {
+    tempList.forEach((item, i) => {
+      html += `
+        <div style="display:flex;gap:8px;margin-bottom:8px;align-items:center;">
+          <input class="form-input" style="margin-bottom:0;flex:2;" value="${escapeHtml(item.name||'')}" placeholder="ধরনের নাম (যেমনঃ হাই বেঞ্চ)"
+            oninput="${sectionKey}TypeListUpdate(${i}, 'name', this.value)" />
+          <input class="form-input" style="margin-bottom:0;flex:1;" type="number" value="${item.count||0}" placeholder="সংখ্যা"
+            oninput="${sectionKey}TypeListUpdate(${i}, 'count', this.value)" />
+          <button type="button" class="del-btn" style="padding:10px 12px;" onclick="${sectionKey}TypeListRemove(${i})">🗑️</button>
+        </div>`;
+    });
+    html += `<button type="button" class="btn-secondary" onclick="${sectionKey}TypeListAdd()">+ নতুন ধরন যোগ করুন</button>
+      <div class="btn-row" style="margin-top:14px;">
+        <button class="btn-primary" onclick="saveInfoSection('${sectionKey}')">সেভ করুন</button>
+        <button class="btn-secondary" onclick="cancelInfoSectionEdit('${sectionKey}')">বাতিল</button>
+      </div>`;
+  } else {
+    if (!savedList || !savedList.length) {
+      html += `<div style="font-size:13px;color:#94A3B8;">কোনো তথ্য যোগ করা হয়নি</div>`;
+    } else {
+      html += `<div style="display:flex;flex-wrap:wrap;gap:8px;">`;
+      savedList.forEach(item => {
+        html += `<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:6px 12px;font-size:13px;">
+          <b>${escapeHtml(item.name)}</b>: ${escapeHtml(String(item.count))}
+        </div>`;
+      });
+      html += `</div>`;
+    }
+  }
+  return html;
+}
+
+function startInfoSectionEdit(section) {
+  requirePassword(() => {
+    if (section === 'furniture') tempFurnitureTypes = JSON.parse(JSON.stringify(schoolInfo.furnitureTypes || []));
+    if (section === 'ict') tempIctEquipment = JSON.parse(JSON.stringify(schoolInfo.ictEquipment || []));
+    schoolInfoEdit[section] = true;
+    renderSchoolInfoPage();
+  });
+}
+function cancelInfoSectionEdit(section) {
+  schoolInfoEdit[section] = false;
+  renderSchoolInfoPage();
+}
+function saveInfoSection(section) {
+  const fields = INFO_SECTIONS[section].fields;
+  const updated = {};
+  fields.forEach(f => {
+    const el = document.getElementById('si2_' + section + '_' + f.key);
+    updated[f.key] = el ? el.value.trim() : '';
+  });
+  if (section === 'furniture') updated.furnitureTypes = tempFurnitureTypes.filter(x => x.name && x.name.trim());
+  if (section === 'ict') updated.ictEquipment = tempIctEquipment.filter(x => x.name && x.name.trim());
+  db.collection("settings").doc("schoolInfo").set(updated, { merge: true })
+    .then(() => { schoolInfoEdit[section] = false; })
+    .catch(e => alert("সমস্যা: " + e.message));
+}
+
+function furnitureTypeListUpdate(i, key, value) { tempFurnitureTypes[i][key] = key === 'count' ? Number(value) : value; }
+function furnitureTypeListAdd() { tempFurnitureTypes.push({ name:'', count:0 }); renderSchoolInfoPage(); }
+function furnitureTypeListRemove(i) { tempFurnitureTypes.splice(i,1); renderSchoolInfoPage(); }
+
+function ictTypeListUpdate(i, key, value) { tempIctEquipment[i][key] = key === 'count' ? Number(value) : value; }
+function ictTypeListAdd() { tempIctEquipment.push({ name:'', count:0 }); renderSchoolInfoPage(); }
+function ictTypeListRemove(i) { tempIctEquipment.splice(i,1); renderSchoolInfoPage(); }
+
+function saveSchoolInfo() {
+  const updated = {};
+  SCHOOL_INFO_FIELDS.forEach(f => {
+    updated[f.key] = document.getElementById("si_" + f.key).value.trim();
+  });
+  db.collection("settings").doc("schoolInfo").set(updated, { merge: true })
+    .then(() => { editingSchoolInfo = false; })
+    .catch(e => alert("সমস্যা: " + e.message));
+}
+
+function uploadSchoolBanner(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const status = document.getElementById("schoolBannerStatus");
+  uploadImageToImgBB(file, status)
+    .then(url => db.collection("settings").doc("schoolInfo").set({ bannerURL: url }, { merge: true }))
+    .catch(() => {});
+}
+
+// ============ প্রত্যয়নপত্র (সার্টিফিকেট) ============
+let certStudentId = null;
+let certData = {};
+
+const CERT_EXAM_LABELS = { exam1: "প্রথম প্রান্তিক মূল্যায়ন", exam2: "দ্বিতীয় প্রান্তিক মূল্যায়ন", exam3: "তৃতীয় প্রান্তিক মূল্যায়ন" };
+
+// ০-৯৯ পর্যন্ত বাংলা সংখ্যা কথায় (তারিখ/বছর "কথায়" লেখার জন্য)
+const BN_NUMS = ["","এক","দুই","তিন","চার","পাঁচ","ছয়","সাত","আট","নয়","দশ",
+  "এগারো","বারো","তেরো","চৌদ্দ","পনেরো","ষোল","সতেরো","আঠারো","ঊনিশ","বিশ",
+  "একুশ","বাইশ","তেইশ","চব্বিশ","পঁচিশ","ছাব্বিশ","সাতাশ","আটাশ","ঊনত্রিশ","ত্রিশ",
+  "একত্রিশ","বত্রিশ","তেত্রিশ","চৌত্রিশ","পঁয়ত্রিশ","ছত্রিশ","সাঁইত্রিশ","আটত্রিশ","ঊনচল্লিশ","চল্লিশ",
+  "একচল্লিশ","বিয়াল্লিশ","তেতাল্লিশ","চুয়াল্লিশ","পঁয়তাল্লিশ","ছেচল্লিশ","সাতচল্লিশ","আটচল্লিশ","ঊনপঞ্চাশ","পঞ্চাশ",
+  "একান্ন","বায়ান্ন","তিপ্পান্ন","চুয়ান্ন","পঞ্চান্ন","ছাপ্পান্ন","সাতান্ন","আটান্ন","ঊনষাট","ষাট",
+  "একষট্টি","বাষট্টি","তেষট্টি","চৌষট্টি","পঁয়ষট্টি","ছেষট্টি","সাতষট্টি","আটষট্টি","ঊনসত্তর","সত্তর",
+  "একাত্তর","বাহাত্তর","তিয়াত্তর","চুয়াত্তর","পঁচাত্তর","ছিয়াত্তর","সাতাত্তর","আটাত্তর","ঊনআশি","আশি",
+  "একাশি","বিরাশি","তিরাশি","চুরাশি","পঁচাশি","ছিয়াশি","সাতাশি","আটাশি","ঊননব্বই","নব্বই",
+  "একানব্বই","বিরানব্বই","তিরানব্বই","চুরানব্বই","পঁচানব্বই","ছিয়ানব্বই","সাতানব্বই","আটানব্বই","নিরানব্বই"];
+const BN_MONTHS = ["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
+
+function bnDigits(str) {
+  const map = {'0':'০','1':'১','2':'২','3':'৩','4':'৪','5':'৫','6':'৬','7':'৭','8':'৮','9':'৯'};
+  return String(str==null?'':str).replace(/[0-9]/g, d => map[d]);
+}
+function formatDateBn(dateStr) {
+  // YYYY-MM-DD -> DD/MM/YYYY (বাংলা সংখ্যায়)
+  const p = (dateStr||'').split('-');
+  if (p.length !== 3) return '';
+  return bnDigits(p[2] + '/' + p[1] + '/' + p[0]);
+}
+function dateToBanglaWords(dateStr) {
+  const p = (dateStr||'').split('-');
+  if (p.length !== 3) return '';
+  const year = parseInt(p[0],10), month = parseInt(p[1],10), day = parseInt(p[2],10);
+  const dayWord = BN_NUMS[day] || String(day);
+  const monthWord = BN_MONTHS[month-1] || '';
+  const remainder = year % 1000;
+  const yearWord = 'দুই হাজার' + (remainder>0 ? ' ' + (BN_NUMS[remainder]||remainder) : '');
+  return `${dayWord} ${monthWord} ${yearWord}`;
+}
+
+function computeGradeBand(pct) {
+  if (pct >= 80) return 'অতি উত্তম';
+  if (pct >= 60) return 'উত্তম';
+  if (pct >= 40) return 'সন্তোষজনক';
+  return 'সহায়তা প্রয়োজন';
+}
+function computeStudentCertGrade(sid, cls) {
+  let exam = null;
+  for (let i = EXAMS.length - 1; i >= 0; i--) { if (hasExamData(sid, cls, EXAMS[i])) { exam = EXAMS[i]; break; } }
+  if (!exam) return { examLabel: '', grade: '' };
+  const subjects = getSubjects(cls);
+  const examData = getStudentResults(sid, cls)[exam];
+  const obtained = calcTotal(examData, subjects);
+  const fullTotal = subjects.reduce((sum, sub) => sum + (Number(sub.total)||0), 0);
+  if (obtained === null || !fullTotal) return { examLabel: CERT_EXAM_LABELS[exam], grade: '' };
+  return { examLabel: CERT_EXAM_LABELS[exam], grade: computeGradeBand((obtained/fullTotal)*100) };
+}
+
+function openCertificateListPage() {
+  currentPage = 'certificateList';
+  hideAllPages();
+  document.getElementById("certificatePage").classList.remove("hidden");
+  history.pushState({ page:'certificateList' }, '');
+  renderCertificateListPage();
+}
+function renderCertificateListPage() {
+  const students = studentsOfClass('পঞ্চম শ্রেণী');
+  let html = `
+    <div class="back-row">
+      <button class="back-btn" onclick="goBackToClass()">‹ ফিরে যান</button>
+      <div style="flex:1;">
+        <div class="back-title">📜 প্রত্যয়নপত্র</div>
+        <div class="back-sub">পঞ্চম শ্রেণীর শিক্ষার্থী বাছাই করুন</div>
+      </div>
+    </div>`;
+  if (!students.length) {
+    html += `<div class="no-result">পঞ্চম শ্রেণীতে কোনো শিক্ষার্থী নেই</div>`;
+  } else {
+    students.forEach(s => {
+      html += `
+        <button class="cert-student-row" onclick="openCertificateForm('${s.id}')">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span class="roll-badge">রোল: ${s.roll||'?'}</span>
+            <span style="font-weight:700;">${s.name}</span>
+          </div>
+          <span style="font-size:18px;color:#B45309;">›</span>
+        </button>`;
+    });
+  }
+  document.getElementById("certificatePage").innerHTML = html;
+}
+
+function openCertificateForm(sid) {
+  const s = allStudents.find(x=>x.id===sid);
+  if (!s) return;
+  certStudentId = sid;
+  const headTeacher = allTeachers.find(t => isHeadTeacher(t.designation)) || allTeachers.find(t => isActingHead(t.designation));
+  const gradeInfo = computeStudentCertGrade(sid, 'পঞ্চম শ্রেণী');
+  const todayStr = new Date().toISOString().slice(0,10);
+  certData = {
+    serial: '১',
+    date: todayStr,
+    studentName: s.name || '',
+    father: s.father || '',
+    mother: s.motherName || '',
+    birthDate: s.birthDate || '',
+    village: schoolInfo.village || '',
+    postOffice: schoolInfo.postOffice || '',
+    upazila: schoolInfo.upazila || '',
+    district: schoolInfo.district || '',
+    classRoll: s.roll || '',
+    examLabel: gradeInfo.examLabel || 'তৃতীয় প্রান্তিক মূল্যায়ন',
+    grade: gradeInfo.grade || '',
+    headTeacherName: headTeacher ? headTeacher.name : '',
+    headTeacherDesig: headTeacher ? headTeacher.designation : ''
+  };
+  currentPage = 'certificateForm';
+  hideAllPages();
+  document.getElementById("certificatePage").classList.remove("hidden");
+  history.pushState({ page:'certificateForm' }, '');
+  renderCertificateForm();
+}
+
+const CERT_FIELD_DEFS = [
+  { key:'serial', label:'ক্রমিক নং' },
+  { key:'date', label:'তারিখ', type:'date' },
+  { key:'studentName', label:'শিক্ষার্থীর নাম' },
+  { key:'father', label:'পিতার নাম' },
+  { key:'mother', label:'মাতার নাম' },
+  { key:'birthDate', label:'জন্ম তারিখ', type:'date' },
+  { key:'village', label:'গ্রাম' },
+  { key:'postOffice', label:'ডাকঘর' },
+  { key:'upazila', label:'উপজেলা' },
+  { key:'district', label:'জেলা' },
+  { key:'classRoll', label:'শ্রেণী রোল' },
+  { key:'examLabel', label:'পরীক্ষার নাম' },
+  { key:'grade', label:'অর্জিত গ্রেড/অবস্থান' }
+];
+
+function renderCertificateForm() {
+  let html = `
+    <div class="back-row">
+      <button class="back-btn" onclick="openCertificateListPage()">‹ তালিকায় ফিরুন</button>
+      <div style="flex:1;">
+        <div class="back-title">প্রত্যয়নপত্র তৈরি করুন</div>
+        <div class="back-sub">${certData.studentName}</div>
+      </div>
+    </div>
+    <div class="cert-form-section">
+      <div class="cert-form-section-title">সব তথ্য প্রয়োজনে এডিট করে নিন</div>`;
+
+  CERT_FIELD_DEFS.forEach(f => {
+    html += `<div class="form-label">${f.label}</div>
+      <input class="form-input" type="${f.type||'text'}" value="${escapeHtml(certData[f.key]||'')}" oninput="updateCertField('${f.key}', this.value)" placeholder="${f.label}" />`;
+  });
+
+  html += `
+      <div style="font-size:12px;color:#94A3B8;margin:6px 0 14px;">প্রধান শিক্ষক: ${certData.headTeacherName || 'শূন্য পদ'} (${certData.headTeacherDesig||''})। এটা "শিক্ষক তালিকা" থেকে অটোমেটিক আসে। গ্রাম/ডাকঘর/উপজেলা/জেলা "স্কুলের তথ্য" থেকে আসে — এখানে বদলালে সেখানেও আপডেট হয়ে যাবে।</div>
+      <button class="cert-download-btn" onclick="generateCertificatePDF()">📥 PDF তৈরি ও ডাউনলোড করুন</button>
+      <div id="certPdfStatus" style="font-size:12px;color:#64748B;margin-top:8px;text-align:center;"></div>
+    </div>`;
+
+  document.getElementById("certificatePage").innerHTML = html;
+}
+
+function updateCertField(key, value) { certData[key] = value; }
+
+function saveCertEditsToStudent() {
+  const studentSave = certStudentId ? db.collection("students").doc(certStudentId).update({
+    name: certData.studentName,
+    father: certData.father,
+    motherName: certData.mother,
+    birthDate: certData.birthDate,
+    roll: certData.classRoll
+  }).catch(() => {}) : Promise.resolve();
+
+  const schoolInfoSave = db.collection("settings").doc("schoolInfo").set({
+    village: certData.village,
+    postOffice: certData.postOffice,
+    upazila: certData.upazila,
+    district: certData.district
+  }, { merge: true }).catch(() => {});
+
+  return Promise.all([studentSave, schoolInfoSave]);
+}
+
+function renderCertPrintArea() {
+  const addrParts = [certData.postOffice, certData.upazila, certData.district].filter(Boolean);
+  const html = `
+    <div class="cert-sheet">
+      <div class="cert-gov-header">
+        গণপ্রজাতন্ত্রী বাংলাদেশ সরকার<br/>
+        প্রাথমিক ও গণশিক্ষা মন্ত্রণালয়<br/>
+        প্রাথমিক শিক্ষা অধিদপ্তর
+      </div>
+      <div class="cert-school-name">${schoolName}</div>
+      <div class="cert-school-addr">
+        ${addrParts.length ? addrParts.join(', ') : ''}
+        ${schoolInfo.establishedYear ? ' · স্থাপিত: ' + escapeHtml(schoolInfo.establishedYear) : ''}
+        ${schoolInfo.emisCode ? ' · ইএমআইএস নং: ' + escapeHtml(schoolInfo.emisCode) : ''}
+      </div>
+      <div class="cert-top-row">
+        <div></div>
+        <table class="cert-scale-table">
+          <tr><th>নম্বর</th><th>অবস্থানগত মান</th></tr>
+          <tr><td>৮০%-১০০%</td><td>অতি উত্তম</td></tr>
+          <tr><td>৬০%-৭৯%</td><td>উত্তম</td></tr>
+          <tr><td>৪০%-৫৯%</td><td>সন্তোষজনক</td></tr>
+          <tr><td>০%-৩৯%</td><td>সহায়তা প্রয়োজন</td></tr>
+        </table>
+      </div>
+      <div class="cert-title-box">প্রত্যয়নপত্র</div>
+      <div class="cert-meta-row">
+        <div><span class="lbl">ক্রমিক নং: </span><span class="val">${escapeHtml(certData.serial)}</span></div>
+        <div><span class="lbl">তারিখ: </span><span class="val">${formatDateBn(certData.date)}</span></div>
+      </div>
+      <div class="cert-body-row">
+        এই মর্মে প্রত্যয়ন করা যাচ্ছে যে, <span class="val">${escapeHtml(certData.studentName)}</span>,
+        <span class="lbl">পিতা: </span><span class="val">${escapeHtml(certData.father)}</span>,
+        <span class="lbl">মাতা: </span><span class="val">${escapeHtml(certData.mother)}</span>,
+        <span class="lbl">জন্ম তারিখ: </span><span class="val">${formatDateBn(certData.birthDate)}</span>
+        (কথায়): <span class="val">${dateToBanglaWords(certData.birthDate)}</span>,
+        <span class="lbl">গ্রাম: </span><span class="val">${escapeHtml(certData.village)}</span>,
+        <span class="lbl">ডাকঘর: </span><span class="val">${escapeHtml(certData.postOffice)}</span>,
+        <span class="lbl">উপজেলা: </span><span class="val">${escapeHtml(certData.upazila)}</span>,
+        <span class="lbl">জেলা: </span><span class="val">${escapeHtml(certData.district)}</span>,
+        <span class="lbl">শ্রেণী রোল: </span><span class="val">${escapeHtml(certData.classRoll)}</span> —
+        এই বিদ্যালয়ে ${bnDigits(new Date(certData.date||Date.now()).getFullYear())} শিক্ষা বর্ষে পঞ্চম শ্রেণিতে অধ্যয়ন শেষে
+        <span class="val">${escapeHtml(certData.examLabel)}</span>-এ অংশগ্রহণ করে সাফল্যের সাথে উত্তীর্ণ হয়েছে।
+        তার অর্জিত গ্রেড/অবস্থান: <span class="val">${escapeHtml(certData.grade)}</span>,
+        সে পরবর্তী শ্রেণিতে উন্নীত হওয়ার যোগ্য। আমি তার সর্বাঙ্গীন মঙ্গল ও সাফল্য কামনা করি।
+      </div>
+      <div class="cert-signoff">
+        <div class="line">শ্রেণি শিক্ষকের স্বাক্ষর ও তারিখ</div>
+        <div style="text-align:center;min-width:260px;">
+          <div class="line" style="margin-top:40px;">${escapeHtml(certData.headTeacherName || '')}</div>
+          <div>প্রধান শিক্ষক (${escapeHtml(certData.headTeacherDesig||'')})</div>
+          <div>${schoolName}</div>
+          <div>${addrParts.length ? addrParts.join(', ') : ''}</div>
+        </div>
+      </div>
+    </div>`;
+  document.getElementById("certPrintArea").innerHTML = html;
+}
+
+function generateCertificatePDF() {
+  const status = document.getElementById("certPdfStatus");
+  if (status) status.textContent = "⏳ PDF তৈরি হচ্ছে...";
+  saveCertEditsToStudent().then(() => {
+    renderCertPrintArea();
+    setTimeout(() => {
+      document.fonts.ready.then(() => {
+        const printArea = document.getElementById("certPrintArea");
+        html2canvas(printArea, {
+          scale: 2, useCORS: true, x: 0, y: 0, scrollX: 0, scrollY: 0,
+          windowWidth: printArea.scrollWidth, windowHeight: printArea.scrollHeight
+        }).then(canvas => {
+          const imgData = canvas.toDataURL('image/png');
+          const { jsPDF } = window.jspdf;
+          const pdf = new jsPDF({ orientation: 'landscape', unit: 'px', format: [canvas.width, canvas.height] });
+          pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
+          pdf.save((certData.studentName || 'শিক্ষার্থী') + '-প্রত্যয়নপত্র.pdf');
+          if (status) status.textContent = "✅ PDF ডাউনলোড হয়ে গেছে!";
+        }).catch(e => { if (status) status.textContent = "❌ সমস্যা: " + e.message; });
+      });
+    }, 60);
+  });
+}
+
 function openTeacherPage() {
   currentPage = 'teacher'; editingTeacherId = null; addingTeacher = false;
   hideAllPages();
@@ -1579,7 +3415,9 @@ function renderTeacherPage() {
   actingHeads.forEach(t => { html += renderTeacherCard({...t, designation:'সহকারী শিক্ষক'}, '#7C3AED'); });
   assistants.forEach(t => { html += renderTeacherCard(t, '#1440A0'); });
 
-  if (canAdd && !addingTeacher) {
+  if (authRole === 'guest') {
+    // অতিথির জন্য অ্যাড/এডিট কিছুই দেখানো হয় না, renderTeacherCard() নিজেও নাম ছাড়া কিছু দেখাবে না
+  } else if (canAdd && !addingTeacher) {
     html += `<button class="add-student-trigger" onclick="showAddTeacher()">+ নতুন শিক্ষক যোগ করুন</button>`;
   } else if (addingTeacher) {
     html += `
@@ -1593,6 +3431,8 @@ function renderTeacherPage() {
         <select class="form-input class-select" id="atDesig">
           ${DESIGNATIONS.map(d=>`<option value="${d}">${d}</option>`).join('')}
         </select>
+        <div class="form-label">শিক্ষাগত যোগ্যতা</div>
+        <input class="form-input" id="atQualification" placeholder="যেমনঃ এম.এ, বি.এড" />
         <div class="form-label">ফোন নাম্বার</div>
         <input class="form-input" id="atPhone" type="tel" placeholder="ফোন নাম্বার" />
         <div class="btn-row">
@@ -1605,10 +3445,26 @@ function renderTeacherPage() {
 }
 
 function renderTeacherCard(t, borderColor) {
+  if (authRole === 'guest') {
+    // অতিথি হিসেবে শুধু নাম দেখা যাবে — পদবী, ফোন, ছবি, কল বাটন বা অ্যাকশন বাটন কিছুই না
+    return `
+      <div class="student-card" style="border-left:4px solid ${borderColor}">
+        <div class="student-top">
+          <div class="student-info"><div class="name">${escapeHtml(t.name)}</div></div>
+        </div>
+      </div>`;
+  }
   if (editingTeacherId === t.id) {
     return `
       <div class="edit-card">
         <div class="edit-title">✏️ শিক্ষকের তথ্য সম্পাদনা</div>
+        <div style="text-align:center;margin-bottom:10px;">
+          <img id="teacherPhotoPreview_${t.id}" src="${t.photoURL||''}" style="width:84px;height:84px;border-radius:50%;object-fit:cover;background:#EEF2FF;display:${t.photoURL?'block':'none'};margin:0 auto 8px;border:2px solid #E2E8F0;" />
+          <div id="teacherPhotoPlaceholder_${t.id}" style="display:${t.photoURL?'none':'flex'};width:84px;height:84px;border-radius:50%;background:#EEF2FF;align-items:center;justify-content:center;font-size:34px;margin:0 auto 8px;">👤</div>
+          <input type="file" id="teacherPhotoInput_${t.id}" accept="image/*" style="display:none;" onchange="uploadTeacherPhoto(this,'${t.id}')" />
+          <button type="button" class="btn-secondary" style="max-width:200px;margin:0 auto;display:block;" onclick="document.getElementById('teacherPhotoInput_${t.id}').click()">🖼️ ছবি আপলোড/পরিবর্তন</button>
+          <div id="teacherPhotoStatus_${t.id}" style="font-size:12px;color:#64748B;margin-top:6px;"></div>
+        </div>
         <div class="form-label">সিরিয়াল নম্বর</div>
         <input class="form-input" id="etSerial" type="number" value="${allTeachers.find(x=>x.id===t.id)?.serial||''}" placeholder="সিরিয়াল" />
         <div class="form-label">শিক্ষকের নাম</div>
@@ -1617,6 +3473,8 @@ function renderTeacherCard(t, borderColor) {
         <select class="form-input class-select" id="etDesig">
           ${DESIGNATIONS.map(d=>`<option value="${d}" ${d===t.designation?'selected':''}>${d}</option>`).join('')}
         </select>
+        <div class="form-label">শিক্ষাগত যোগ্যতা</div>
+        <input class="form-input" id="etQualification" value="${allTeachers.find(x=>x.id===t.id)?.qualification||''}" placeholder="যেমনঃ এম.এ, বি.এড" />
         <div class="form-label">ফোন নাম্বার</div>
         <input class="form-input" id="etPhone" value="${t.phone||''}" type="tel" placeholder="ফোন নাম্বার" />
         <div class="btn-row">
@@ -1625,12 +3483,17 @@ function renderTeacherCard(t, borderColor) {
         </div>
       </div>`;
   }
+  const photoHtml = t.photoURL
+    ? `<img src="${t.photoURL}" style="width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid ${borderColor};flex-shrink:0;" />`
+    : `<div style="width:56px;height:56px;border-radius:50%;background:#EEF2FF;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;border:2px solid ${borderColor};">👤</div>`;
   return `
     <div class="student-card" style="border-left:4px solid ${borderColor}">
       <div class="student-top">
+        ${photoHtml}
         <div class="student-info">
           <div class="name">${t.name}</div>
           <div class="father">${t.designation}</div>
+          <div class="father">${t.qualification||''}</div>
           <div class="phone-num">${t.phone||''}</div>
         </div>
         <div class="call-wrap"><a href="tel:${t.phone}" class="call-btn">📞</a></div>
@@ -1645,33 +3508,50 @@ function renderTeacherCard(t, borderColor) {
 function startTeacherEdit(id) { requirePassword(() => { editingTeacherId = id; addingTeacher = false; renderTeacherPage(); }); }
 function cancelTeacherEdit() { editingTeacherId = null; renderTeacherPage(); }
 function saveTeacher(id) {
+  // ডকুমেন্টের আইডি-ই এখন ফোন নাম্বার (এটাই লগইন ইউজারনেম) — তাই ফোন নাম্বার বদলালে
+  // পুরনো ডকুমেন্ট মুছে নতুন আইডিতে নতুন করে বানাতে হয়, সাথে নতুন লগইন অ্যাকাউন্টও তৈরি হয়।
   const name = document.getElementById("etName").value.trim();
   const designation = document.getElementById("etDesig").value;
   const serial = parseInt(document.getElementById("etSerial").value)||99;
+  const qualification = document.getElementById("etQualification").value.trim();
   const phone = document.getElementById("etPhone").value.trim();
   if (!name) return;
-  db.collection("teachers").doc(id).update({ name, designation, serial, phone })
-    .then(() => { editingTeacherId = null; renderTeacherPage(); }).catch(e => alert("সমস্যা: " + e.message));
+  if (!phone) { alert("ফোন নাম্বার আবশ্যক — এটাই এখন শিক্ষকের লগইন ইউজারনেম!"); return; }
+  if (phone === id) {
+    db.collection("teachers").doc(id).update({ name, designation, serial, qualification, phone })
+      .then(() => { editingTeacherId = null; renderTeacherPage(); }).catch(e => alert("সমস্যা: " + e.message));
+  } else {
+    db.collection("teachers").doc(phone).set({ name, designation, serial, qualification, phone })
+      .then(() => createTeacherAuthAccount(phone, '1234'))
+      .then(() => db.collection("teachers").doc(id).delete())
+      .then(() => { editingTeacherId = null; renderTeacherPage(); alert("✅ ফোন নাম্বার বদলেছে — নতুন নাম্বারে লগইনের ডিফল্ট পাসওয়ার্ড: 1234"); })
+      .catch(e => alert("সমস্যা: " + e.message));
+  }
 }
 function deleteTeacher(id, name) {
   requirePassword(() => {
-    if (!confirm(name + " কে মুছে ফেলবেন?")) return;
-    db.collection("teachers").doc(id).update({ inputPassword: currentPassword })
-      .then(() => db.collection("teachers").doc(id).delete())
-      .catch(e => alert("সমস্যা: " + e.message));
+    if (!confirm(name + " কে মুছে ফেলবেন? এর ফলে তার লগইন অ্যাক্সেসও সাথে সাথে বন্ধ হয়ে যাবে।")) return;
+    db.collection("teachers").doc(id).delete().catch(e => alert("সমস্যা: " + e.message));
   });
 }
 function showAddTeacher() { requirePassword(() => { addingTeacher = true; editingTeacherId = null; renderTeacherPage(); }); }
 function cancelAddTeacher() { addingTeacher = false; renderTeacherPage(); }
 function addTeacher() {
+  // শিক্ষকের ফোন নাম্বারকেই ডকুমেন্ট আইডি হিসেবে ব্যবহার করা হচ্ছে (অটো-জেনারেটেড আইডির বদলে) —
+  // এতে Firestore-এর নিরাপত্তা-নিয়মে সরাসরি চেক করা যায় এই ফোন নাম্বার এখনো সক্রিয় আছে কিনা।
   const name = document.getElementById("atName").value.trim();
+  const phone = document.getElementById("atPhone").value.trim();
   if (!name) { alert("নাম দিন!"); return; }
-  db.collection("teachers").add({
+  if (!phone) { alert("ফোন নাম্বার দিন — এটাই এখন শিক্ষকের লগইন ইউজারনেম হবে!"); return; }
+  db.collection("teachers").doc(phone).set({
     name,
     designation: document.getElementById("atDesig").value,
     serial: parseInt(document.getElementById("atSerial").value)||99,
-    phone: document.getElementById("atPhone").value.trim()
-  }).then(() => { addingTeacher = false; }).catch(e => alert("সমস্যা: " + e.message));
+    qualification: document.getElementById("atQualification").value.trim(),
+    phone
+  }).then(() => createTeacherAuthAccount(phone, '1234'))
+    .then(() => { addingTeacher = false; renderTeacherPage(); alert("✅ শিক্ষক যোগ হয়েছে — লগইন ইউজারনেম: " + phone + ", ডিফল্ট পাসওয়ার্ড: 1234"); })
+    .catch(e => alert("সমস্যা: " + e.message));
 }
 
 // ============ SEARCH ============
@@ -1714,7 +3594,7 @@ function clearSearch() {
   else if (currentPage==='teacher') document.getElementById("teacherPage").classList.remove("hidden");
   else if (currentPage==='studentResult') document.getElementById("studentResultPage").classList.remove("hidden");
   else if (currentPage==='merit') document.getElementById("meritPage").classList.remove("hidden");
-  else { hideAllPages(); document.getElementById("homePage").classList.remove("hidden"); }
+  else { hideAllPages(); document.getElementById("homePage").classList.remove("hidden"); dockSearchBarHome(); updateGlobalSearchVisibility(); }
 }
 
 // ============ MAX TEACHERS ============
@@ -1743,16 +3623,27 @@ function openChangePassword() {
   document.getElementById("changePwModal").classList.add("active");
 }
 function doChangePassword() {
+  // এখন প্রতিটা শিক্ষকের নিজস্ব লগইন থাকায়, এই ফর্মটা এখন সার্বজনীন — যে-ই লগইন করা থাকুক
+  // (শিক্ষক বা মাস্টার), এটা শুধু তারই নিজের পাসওয়ার্ড বদলায়, অন্য কারো না।
   const old = document.getElementById("oldPw").value.trim();
   const nw = document.getElementById("newPw").value.trim();
   const cf = document.getElementById("confirmPw").value.trim();
   const err = document.getElementById("changePwError");
-  if (old !== savedPassword && old !== MASTER_PASSWORD) { err.textContent = "পুরনো পাসওয়ার্ড ভুল!"; return; }
+  const user = firebase.auth().currentUser;
+  if (!user) { err.textContent = "লগইন করা নেই!"; return; }
   if (nw.length < 4) { err.textContent = "কমপক্ষে ৪ অক্ষর হতে হবে!"; return; }
   if (nw !== cf) { err.textContent = "পাসওয়ার্ড মিলছে না!"; return; }
-  db.collection("settings").doc("passwords").update({ userPassword: nw })
-    .then(() => { savedPassword = nw; document.getElementById("changePwModal").classList.remove("active"); alert("✅ পাসওয়ার্ড পরিবর্তন হয়েছে!"); })
-    .catch(e => alert("সমস্যা: " + e.message));
+  // পুরনো পাসওয়ার্ড ঠিক আছে কিনা যাচাই করার জন্য আবার সাইন-ইন করে দেখা হচ্ছে (নিরাপত্তার জন্য)
+  firebase.auth().signInWithEmailAndPassword(user.email, old)
+    .then(() => user.updatePassword(nw))
+    .then(() => {
+      if (user.email === 'master@school.local') {
+        MASTER_PASSWORD = nw;
+        return db.collection("settings").doc("passwords").update({ masterPassword: nw }).catch(() => {});
+      }
+    })
+    .then(() => { document.getElementById("changePwModal").classList.remove("active"); alert("✅ পাসওয়ার্ড পরিবর্তন হয়েছে!"); })
+    .catch(() => { err.textContent = "পুরনো পাসওয়ার্ড ভুল!"; });
 }
 // EmailJS লাগে না — সরাসরি ফোনের মেইল/ডায়ালার অ্যাপ খুলে দেয়, তাই ভুয়া তথ্য
 // দেওয়ার সুযোগ নেই এবং কোনো পাঠানোর লিমিটও ফুরাবে না।
@@ -1796,6 +3687,7 @@ function sendMasterPasswordToEmail() {
 
 // ============ PASSWORD ============
 function requirePassword(action) {
+  if (authRole === 'teacher' || authRole === 'master') { action(); return; }
   pendingAction = action;
   document.getElementById("pwInput").value = "";
   document.getElementById("pwError").textContent = "";
@@ -1805,7 +3697,7 @@ function requirePassword(action) {
 let pendingMasterAction = null;
 let masterAuthedThisSession = false; // একবার মাস্টার পাসওয়ার্ড দিলে এই সেশনে (পেজ রিফ্রেশ না করা পর্যন্ত) আর বারবার চাইবে না
 function requireMasterPassword(action) {
-  if (masterAuthedThisSession) { action(); return; }
+  if (authRole === 'master' || masterAuthedThisSession) { action(); return; }
   pendingMasterAction = action;
   const box = document.createElement('div');
   box.innerHTML = `
@@ -1852,10 +3744,14 @@ function closeModal() { document.getElementById("pwModal").classList.remove("act
 
 // ============ BACK BUTTON ============
 window.addEventListener('popstate', function() {
+  if (stubPageKey) { closeStubPageVisual(); return; }
+  if (drawerOpen) { closeDrawerVisual(); return; }
   if (!document.getElementById("settingsPage").classList.contains("hidden")) { closeSettingsPage(); return; }
   if (!document.getElementById("developerPage").classList.contains("hidden")) { closeDeveloperPage(); return; }
   if (currentPage === 'subjectSetup') { backFromSubjectSetup(); }
   else if (currentPage === 'studentResult' || currentPage === 'merit') { goBackToClass(); }
+  else if (currentPage === 'certificateForm') { openCertificateListPage(); }
+  else if (currentPage === 'certificateList') { goBackToClass(); }
   else if (currentPage !== 'home') { goBackHome(); }
 });
 document.addEventListener("keydown", e => {
@@ -1876,9 +3772,11 @@ document.addEventListener("keydown", e => {
 
 // ============ INIT ============
 updateSchoolNameDisplay();
+renderDrawerMenu();
 loadPasswords();
 loadSubjects();
 loadDeveloperInfo();
+loadSchoolInfo();
 renderHome(); // প্রথমবার খালি হলেও শ্রেণী বোতাম দেখাবে
 
 db.collection("students").onSnapshot(snap => {
@@ -1889,6 +3787,7 @@ db.collection("students").onSnapshot(snap => {
 
 db.collection("teachers").onSnapshot(snap => {
   allTeachers = snap.docs.map(d => ({ id:d.id, ...d.data() }));
+  refreshAuthName(); // ফোন নাম্বার থেকে আসল নাম বসানো, অ্যাক্টিভিটি লগে দেখানোর জন্য
   if (currentPage==='home') { renderHome(); updateSubtitle(); }
   else if (currentPage==='teacher') { updateSubtitle(); renderTeacherPage(); }
 });
