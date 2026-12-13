@@ -1242,6 +1242,7 @@ function openSettingsPage() {
   currentPage = 'settings';
   document.getElementById("developerPage").classList.add("hidden");
   document.getElementById("settingsPage").classList.remove("hidden");
+  window.scrollTo(0, 0);
   history.pushState({ page:"settings" }, "");
   renderSettingsPage();
 }
@@ -1319,15 +1320,22 @@ function openDeveloperPage() {
   document.getElementById("mainHeader").classList.add("hidden");
   document.getElementById("mainContent").classList.add("hidden");
   document.querySelector(".settings-btn").classList.add("hidden");
+  document.getElementById("loginPage").classList.add("hidden");
   document.getElementById("developerPage").classList.remove("hidden");
+  window.scrollTo(0, 0);
   renderDeveloperProfile();
   history.pushState({ page:"developer" }, "");
 }
 function closeDeveloperPage() {
   document.getElementById("developerPage").classList.add("hidden");
   document.getElementById("mainHeader").classList.remove("hidden");
-  document.getElementById("mainContent").classList.remove("hidden");
   document.querySelector(".settings-btn").classList.remove("hidden");
+  if (!authRole) {
+    document.getElementById("loginPage").classList.remove("hidden");
+    window.scrollTo(0, 0);
+    return;
+  }
+  document.getElementById("mainContent").classList.remove("hidden");
   goBackHome();
 }
 
