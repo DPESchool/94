@@ -27,7 +27,6 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <!-- প্রত্যয়নপত্র PDF তৈরির জন্য: পেজটাকে ছবি হিসেবে ক্যাপচার করে PDF বানানো হয় (বাংলা ফন্ট ঠিক রাখার সবচেয়ে সহজ উপায়) -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -150,6 +149,9 @@ body{font-family:'Hind Siliguri','Segoe UI',Arial,sans-serif;background:#F0F4F8;
 .modal-btns{display:flex;gap:8px;}
 
 /* SETTINGS */
+.approve-btn{position:fixed;bottom:22px;left:16px;z-index:50;height:46px;padding:0 18px;border-radius:23px;border:none;background:linear-gradient(135deg,#0D2561,#2563EB);color:#fff;font-weight:800;font-size:14.5px;font-family:inherit;cursor:pointer;box-shadow:0 6px 16px rgba(30,58,138,0.35);}
+.approve-btn:active{transform:scale(0.96);}
+body.no-auth .settings-btn{display:none !important;}
 .settings-btn{position:fixed;bottom:22px;right:16px;background:linear-gradient(135deg,#1E3A8A,#2563EB);color:white;border:none;width:46px;height:46px;border-radius:50%;font-size:17px;cursor:pointer;box-shadow:0 6px 16px rgba(30,58,138,0.35);display:flex;align-items:center;justify-content:center;}
 
 /* DEVELOPER PAGE */
@@ -341,6 +343,7 @@ body{font-family:'Hind Siliguri','Segoe UI',Arial,sans-serif;background:#F0F4F8;
 .header-menu-btn:active{transform:translateY(-50%) scale(0.92);}
 .header-login-btn{position:absolute;left:10px;top:50%;transform:translateY(-50%);height:34px;padding:0 12px;border-radius:17px;background:white;border:none;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.18);z-index:10;color:#0D2561;font-size:13px;font-weight:800;font-family:inherit;}
 .header-login-btn:active{transform:translateY(-50%) scale(0.92);}
+body.is-guest .settings-btn{display:none !important;}
 .menu-logout-btn{width:100%;margin-top:10px;padding:14px;border:1.5px solid #FCA5A5;background:#FEF2F2;color:#B91C1C;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;}
 
 .menu-overlay{position:fixed;inset:0;background:rgba(15,23,42,0.5);z-index:290;opacity:0;pointer-events:none;transition:opacity 0.25s;}
@@ -376,6 +379,7 @@ body{font-family:'Hind Siliguri','Segoe UI',Arial,sans-serif;background:#F0F4F8;
 .login-submit-btn{width:100%;padding:13px;border-radius:10px;border:none;background:linear-gradient(135deg,#1440A0,#2563EB);color:white;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px;}
 .login-divider{display:flex;align-items:center;gap:10px;margin:18px 0;color:#94A3B8;font-size:12px;}
 .login-divider::before,.login-divider::after{content:'';flex:1;height:1px;background:#E2E8F0;}
+.login-signup-row{text-align:center;margin-top:14px;font-size:14px;color:#475569;}
 .login-guest-btn{width:100%;padding:12px;border-radius:10px;border:1.5px solid #C7D2FE;background:white;color:#2563EB;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px;}
 .dev-contact-modal-box{background:#F8FAFC;border:1.5px solid #E2E8F0;border-radius:12px;padding:14px;display:flex;align-items:center;gap:12px;text-decoration:none;color:#1E293B;margin-bottom:10px;}
 .dev-contact-modal-box .dcmb-icon{width:38px;height:38px;border-radius:50%;background:#EEF2FF;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
@@ -419,7 +423,7 @@ body{font-family:'Hind Siliguri','Segoe UI',Arial,sans-serif;background:#F0F4F8;
     <div class="login-title-bar"></div>
     <div class="login-field">
       <span class="login-field-icon">👤</span>
-      <input class="login-input" type="text" id="loginUsername" placeholder="ফোন নাম্বার" autocomplete="username" onkeydown="if(event.key==='Enter')document.getElementById('loginPasswordInput').focus();" />
+      <input class="login-input" type="email" id="loginUsername" placeholder="ইমেইল" autocomplete="email" inputmode="email" onkeydown="if(event.key==='Enter')document.getElementById('loginPasswordInput').focus();" />
     </div>
     <div class="login-field login-pw-wrap">
       <span class="login-field-icon">🔒</span>
@@ -432,16 +436,55 @@ body{font-family:'Hind Siliguri','Segoe UI',Arial,sans-serif;background:#F0F4F8;
     </div>
     <div class="login-error" id="loginError"></div>
     <button class="login-submit-btn" id="loginSubmitBtn" onclick="attemptLogin()">লগইন <span>→</span></button>
+    <div class="login-signup-row">নতুন শিক্ষক? <button type="button" class="login-forgot-link" onclick="openSignup(false)">সাইন আপ করুন</button></div>
     <div class="login-divider">অথবা</div>
     <button type="button" class="login-guest-btn" onclick="attemptGuestLogin()">👤➕ অতিথি হিসেবে প্রবেশ করুন</button>
   </div>
 </div>
 
-<!-- পাসওয়ার্ড ভুলে গেছেন — ডেভেলপারের সাথে সরাসরি যোগাযোগ -->
+<!-- অনুমোদনের অপেক্ষা / অনুমতি নেই -->
+<div id="pendingPage" class="container hidden">
+  <div class="login-card" style="text-align:center;">
+    <div class="login-icon" id="pendingIcon">⏳</div>
+    <div class="login-title" id="pendingTitle"></div>
+    <div class="login-title-bar"></div>
+    <div id="pendingMsg" style="font-size:14.5px;line-height:1.8;color:#475569;margin-bottom:18px;"></div>
+    <button class="login-submit-btn" id="pendingRecheckBtn" onclick="recheckRole()">🔄 আবার চেক করুন</button>
+    <button class="login-submit-btn hidden" id="pendingRerequestBtn" onclick="openSignup(true)">📨 অনুরোধ আবার পাঠান</button>
+    <button type="button" class="login-guest-btn" style="margin-top:10px;" onclick="firebase.auth().signOut()">লগআউট</button>
+  </div>
+</div>
+
+<!-- সাইন আপ (শিক্ষক) -->
+<div class="modal-overlay" id="signupModal">
+  <div class="modal-box" style="max-height:92vh;overflow-y:auto;">
+    <div class="modal-title">📝 শিক্ষক সাইন আপ</div>
+    <div class="modal-sub" style="margin-bottom:12px;">Admin অনুমোদন দিলে আপনি ঢুকতে পারবেন</div>
+    <input class="modal-input" style="text-align:left;margin-bottom:10px;" id="suName" placeholder="আপনার নাম" />
+    <select class="modal-input" style="text-align:left;margin-bottom:10px;" id="suDesig"></select>
+    <input class="modal-input" style="text-align:left;margin-bottom:10px;" id="suPhone" type="tel" placeholder="ফোন নাম্বার" />
+    <div id="suAccountFields">
+      <input class="modal-input" style="text-align:left;margin-bottom:10px;" id="suEmail" type="email" placeholder="ইমেইল" autocomplete="email" />
+      <input class="modal-input" style="text-align:left;margin-bottom:10px;" id="suPw" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" autocomplete="new-password" />
+      <input class="modal-input" style="text-align:left;margin-bottom:6px;" id="suPw2" type="password" placeholder="পাসওয়ার্ড আবার দিন" autocomplete="new-password" />
+    </div>
+    <div class="modal-error" id="suError"></div>
+    <div class="modal-btns">
+      <button class="btn-primary" id="suSubmitBtn" onclick="submitSignup()">জমা দিন</button>
+      <button class="btn-secondary" onclick="closeSignup()">বাতিল</button>
+    </div>
+  </div>
+</div>
+
+<!-- পাসওয়ার্ড ভুলে গেছেন — ইমেইলে রিসেট লিংক -->
 <div class="modal-overlay" id="forgotPasswordModal">
   <div class="modal-box">
     <div class="modal-title">🔑 পাসওয়ার্ড ভুলে গেছেন?</div>
-    <div class="modal-sub" style="margin-bottom:16px;">নিচের যেকোনো একটা থেকে ডেভেলপারের সাথে সরাসরি যোগাযোগ করুন — তিনি পাসওয়ার্ড দেখে/রিসেট করে সাহায্য করতে পারবেন।</div>
+    <div class="modal-sub" style="margin-bottom:12px;">আপনার ইমেইল দিন, পাসওয়ার্ড রিসেটের লিংক ইমেইলে পাঠানো হবে</div>
+    <input class="modal-input" style="text-align:left;margin-bottom:8px;" id="forgotEmailInput" type="email" placeholder="ইমেইল" />
+    <div id="forgotStatus" style="font-size:13.5px;min-height:20px;margin-bottom:10px;"></div>
+    <button class="btn-primary" style="width:100%;margin-bottom:12px;" onclick="sendResetEmail()">রিসেট লিংক পাঠান</button>
+    <div class="modal-sub" style="margin-bottom:8px;">ইমেইলে সমস্যা হলে ডেভেলপারকে জানান:</div>
     <div id="forgotPasswordContacts"></div>
     <button class="btn-secondary" style="width:100%;margin-top:6px;" onclick="document.getElementById('forgotPasswordModal').classList.remove('active')">বন্ধ করুন</button>
   </div>
@@ -449,6 +492,7 @@ body{font-family:'Hind Siliguri','Segoe UI',Arial,sans-serif;background:#F0F4F8;
 
 <!-- MAIN CONTENT -->
 <div class="container hidden" id="mainContent">
+  <button class="approve-btn hidden" id="approveBtn" onclick="openTeacherPage()">🛡️ অনুমোদন</button>
   <div id="homeSearchSlot">
     <div id="globalSearchBar">
       <div class="search-wrap">
@@ -529,30 +573,17 @@ body{font-family:'Hind Siliguri','Segoe UI',Arial,sans-serif;background:#F0F4F8;
   <div id="settingsContent" style="padding:18px 14px;"></div>
 </div>
 
-<!-- PASSWORD MODAL -->
-<div class="modal-overlay" id="pwModal">
-  <div class="modal-box">
-    <div class="modal-title">🔒 পাসওয়ার্ড দিন</div>
-    <div class="modal-sub">এই কাজটি করতে পাসওয়ার্ড প্রয়োজন</div>
-    <input class="modal-input pw" type="password" id="pwInput" placeholder="••••" maxlength="20" />
-    <div class="modal-error" id="pwError"></div>
-    <div class="modal-btns">
-      <button class="btn-primary" onclick="confirmPassword()">নিশ্চিত করুন</button>
-      <button class="btn-secondary" onclick="closeModal()">বাতিল</button>
-    </div>
-  </div>
-</div>
 
 <!-- CHANGE PASSWORD MODAL -->
 <div class="modal-overlay" id="changePwModal">
   <div class="modal-box">
     <div class="modal-title">🔑 পাসওয়ার্ড পরিবর্তন</div>
     <div class="modal-sub">পুরনো পাসওয়ার্ড</div>
-    <input class="modal-input pw" type="password" id="oldPw" placeholder="••••" maxlength="20" style="margin-bottom:12px" />
+    <input class="modal-input pw" type="password" id="oldPw" placeholder="••••" maxlength="30" style="margin-bottom:12px" />
     <div class="modal-sub">নতুন পাসওয়ার্ড</div>
-    <input class="modal-input pw" type="password" id="newPw" placeholder="••••" maxlength="20" style="margin-bottom:12px" />
+    <input class="modal-input pw" type="password" id="newPw" placeholder="••••" maxlength="30" style="margin-bottom:12px" />
     <div class="modal-sub">নতুন পাসওয়ার্ড আবার দিন</div>
-    <input class="modal-input pw" type="password" id="confirmPw" placeholder="••••" maxlength="20" />
+    <input class="modal-input pw" type="password" id="confirmPw" placeholder="••••" maxlength="30" />
     <div class="modal-error" id="changePwError"></div>
     <div class="modal-btns">
       <button class="btn-primary" onclick="doChangePassword()">পরিবর্তন করুন</button>
@@ -563,21 +594,6 @@ body{font-family:'Hind Siliguri','Segoe UI',Arial,sans-serif;background:#F0F4F8;
 </div>
 
 <!-- SCHOOL FORGOT PASSWORD (CONTACT DEVELOPER) MODAL -->
-<div class="modal-overlay" id="schoolForgotModal">
-  <div class="modal-box">
-    <div class="modal-title">🔑 পাসওয়ার্ড ভুলে গেছেন?</div>
-    <div class="contact-dev-box">
-      <div class="contact-dev-note">পাসওয়ার্ড রিসেট করতে ডেভেলপারের সাথে সরাসরি যোগাযোগ করুন</div>
-      <div class="contact-dev-btns">
-        <a href="#" id="schoolForgotMailBtn" class="mail-btn">📧 মেইল করুন</a>
-        <a href="#" id="schoolForgotCallBtn" class="call-btn2">📞 কল করুন</a>
-      </div>
-    </div>
-    <div class="modal-btns" style="margin-top:14px;">
-      <button class="btn-secondary" onclick="document.getElementById('schoolForgotModal').classList.remove('active')">বন্ধ করুন</button>
-    </div>
-  </div>
-</div>
 
 <!-- SCHOOL NAME MODAL -->
 <div class="modal-overlay" id="schoolNameModal">
@@ -590,26 +606,6 @@ body{font-family:'Hind Siliguri','Segoe UI',Arial,sans-serif;background:#F0F4F8;
       <button class="btn-primary" onclick="saveSchoolName()">পরিবর্তন করুন</button>
       <button class="btn-secondary" onclick="document.getElementById('schoolNameModal').classList.remove('active')">বাতিল</button>
     </div>
-  </div>
-</div>
-
-<!-- MASTER PASSWORD MODAL -->
-<div class="modal-overlay" id="masterPwModal">
-  <div class="modal-box">
-    <div class="modal-title">🔐 মাস্টার পাসওয়ার্ড পরিবর্তন</div>
-    <div class="modal-sub">পুরনো মাস্টার পাসওয়ার্ড</div>
-    <input class="modal-input pw" type="password" id="oldMasterPw" placeholder="••••" maxlength="30" style="margin-bottom:12px" />
-    <div class="modal-sub">নতুন মাস্টার পাসওয়ার্ড</div>
-    <input class="modal-input pw" type="password" id="newMasterPw" placeholder="••••" maxlength="30" style="margin-bottom:12px" />
-    <div class="modal-sub">নতুন মাস্টার পাসওয়ার্ড আবার দিন</div>
-    <input class="modal-input pw" type="password" id="confirmMasterPw" placeholder="••••" maxlength="30" />
-    <div class="modal-error" id="masterPwError"></div>
-    <div class="modal-btns">
-      <button class="btn-primary" onclick="saveMasterPassword()">পরিবর্তন করুন</button>
-      <button class="btn-secondary" onclick="document.getElementById('masterPwModal').classList.remove('active')">বাতিল</button>
-    </div>
-    <button class="forgot-pw-link" onclick="sendMasterPasswordToEmail()">ফরগেট পাসওয়ার্ড?</button>
-    <div id="masterForgotStatus" style="font-size:11.5px;color:#64748B;text-align:center;margin-top:6px;"></div>
   </div>
 </div>
 
@@ -635,10 +631,7 @@ body{font-family:'Hind Siliguri','Segoe UI',Arial,sans-serif;background:#F0F4F8;
 let MAX_TEACHERS = parseInt(localStorage.getItem('maxTeachers')) || 6;
 
 // ============ PASSWORDS ============
-let savedPassword = '1234';
-let MASTER_PASSWORD = 'School@2025';
-let pendingAction = null;
-let passwordsLoaded = false;
+let currentPassword = '';  // পুরোনো কোডের সাথে সামঞ্জস্যের জন্য (এখন ফাঁকা)
 
 // ============ Firebase Config ============
 const firebaseConfig = {
@@ -654,63 +647,235 @@ firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
 
-// ============ লগইন সিস্টেম (Email/Password Auth, প্রতি শিক্ষকের নিজস্ব লগইন) ============
-// প্রতিটা শিক্ষকের ফোন নাম্বারই তার লগইন ইউজারনেম (ভেতরে ভেতরে ${phone}@school.local
-// দিয়ে Firebase Auth-এ সাইন-ইন হয়)। "Admin" নামটা কারো জন্য না — এটা শুধু ডেভেলপারের
-// নিজস্ব মাস্টার লগইনের জন্য সংরক্ষিত (master@school.local)।
-let authRole = null;   // 'teacher' | 'master' | null (লগইন করা না থাকলে)
-let authPhone = null;  // লগইন করা শিক্ষকের ফোন নাম্বার (teacher হলে)
-let authName = null;   // অ্যাক্টিভিটি লগে দেখানোর জন্য — শিক্ষকের নাম, বা মাস্টারের জন্য 'ডেভেলপার'
-
-// নতুন শিক্ষক অ্যাকাউন্ট তৈরির জন্য একটা সেকেন্ডারি Firebase অ্যাপ ইনস্ট্যান্স — createUserWithEmailAndPassword
-// স্বয়ংক্রিয়ভাবে সেই নতুন অ্যাকাউন্টে সুইচ করে ফেলে, তাই এটা আলাদা ইনস্ট্যান্সে করা হচ্ছে যাতে
-// যে এখন লগইন করা আছে (যেমন প্রধান শিক্ষক নতুন একজন শিক্ষক যোগ করছেন) তার নিজের সেশন না হারায়।
-const secondaryFirebaseApp = firebase.initializeApp(firebaseConfig, "Secondary");
-function createTeacherAuthAccount(phone, password) {
-  return secondaryFirebaseApp.auth().createUserWithEmailAndPassword(phone + '@school.local', password)
-    .then(() => secondaryFirebaseApp.auth().signOut());
+// ============ ডাটা লিসেনার: লগইনের পরে চালু হয়, লগআউটে বন্ধ হয় ============
+// (লগইনের আগে চালু করলে Firestore rules "permission-denied" দিয়ে লিসেনার বন্ধ করে দেয় এবং আর চালু হয় না)
+const _listenersAll = [];    // লগইন করা সবার জন্য (অতিথিসহ): শিক্ষার্থী, শিক্ষক, বিষয়
+const _listenersStaff = [];  // শুধু শিক্ষক/Admin-এর জন্য: রেজাল্ট, গ্যালারি
+const _listenersAdmin = [];  // শুধু Admin-এর জন্য: শিক্ষকের সাইন আপ অনুরোধ
+let _activeUnsubs = [];
+function startDataListeners() {
+  stopDataListeners();
+  const fns = _listenersAll.concat(authRole === 'guest' ? [] : _listenersStaff).concat(authRole === 'master' ? _listenersAdmin : []);
+  fns.forEach(fn => { try { const u = fn(); if (typeof u === 'function') _activeUnsubs.push(u); } catch (e) { console.warn(e); } });
 }
-function refreshAuthName() {
-  // allTeachers লোড হওয়ার পরে (যেটা লগইনের সামান্য পরে ঘটে) ফোন নাম্বারের বদলে আসল নাম বসানো হয়
-  if (authRole === 'teacher' && authPhone && typeof allTeachers !== 'undefined') {
-    const t = allTeachers.find(x => x.phone === authPhone);
-    if (t) authName = t.name;
-  }
+function stopDataListeners() {
+  _activeUnsubs.forEach(u => { try { u(); } catch (e) {} });
+  _activeUnsubs = [];
 }
 
+// ============ লগইন সিস্টেম (ইমেইল + পাসওয়ার্ড) ============
+// • Admin  : Firebase Authentication-এ বানানো একটা আসল ইমেইল অ্যাকাউন্ট। তার uid দিয়ে Firestore-এ admins/{uid}
+//            ডকুমেন্ট হাতে বানানো থাকে (অ্যাপ থেকে এটা বানানো বা বদলানো যায় না)।
+// • শিক্ষক : নিজে সাইন আপ করে (signupRequests/{uid}) → Admin অনুমোদন দিলে teachers/{uid} তৈরি হয়।
+// • অতিথি  : Anonymous লগইন — শুধু নাম/রোল দেখতে পারে।
+// কোনো পাসওয়ার্ডই ডাটাবেসে রাখা হয় না — সব পাসওয়ার্ড শুধু Firebase Authentication-এ (hash করা অবস্থায়) থাকে।
+document.body.classList.add('no-auth');
+let authRole = null;   // 'master' | 'teacher' | 'guest' | 'pending' | 'none' | null (লগইন করা না থাকলে)
+let authUid = null;
+let authName = null;   // অ্যাক্টিভিটি লগে দেখানোর নাম
+let authEmail = null;
+let _signingUp = false;
+let pendingRequests = [];
+
+function resolveRole(user) {
+  // Admin = admins/{uid} আছে ও ok == true;  শিক্ষক = approved/{uid} আছে ও trusted == true
+  return db.collection("admins").doc(user.uid).get().then(a => {
+    if (a.exists && a.data() && a.data().ok === true) return { role: 'master', name: (a.data().name) || 'অ্যাডমিন' };
+    return db.collection("approved").doc(user.uid).get().then(ap => {
+      if (ap.exists && ap.data() && ap.data().trusted === true) {
+        return db.collection("teachers").doc(user.uid).get()
+          .then(t => ({ role: 'teacher', name: (t.exists && t.data() && t.data().name) || user.email }));
+      }
+      return db.collection("signupRequests").doc(user.uid).get()
+        .then(r => ({ role: r.exists ? 'pending' : 'none', name: user.email }));
+    });
+  });
+}
+function updateApproveBtn() {
+  const b = document.getElementById("approveBtn");
+  if (!b) return;
+  b.classList.toggle("hidden", authRole !== 'master');
+  b.textContent = "🛡️ অনুমোদন" + (pendingRequests.length ? " (" + pendingRequests.length + ")" : "");
+}
+function applyRole(role, name, user) {
+  authRole = role; authUid = user.uid; authName = name; authEmail = user.email || null;
+  if (role === 'pending' || role === 'none') { showPendingScreen(role); return; }
+  showAppAfterLogin();
+  updateApproveBtn();
+  startDataListeners();
+}
+function loadAndApplyRole(user) {
+  return resolveRole(user).then(r => {
+    const cur = firebase.auth().currentUser;
+    if (!cur || cur.uid !== user.uid) return;   // এর মধ্যে লগআউট হয়েছে বা অন্য কেউ ঢুকেছে
+    applyRole(r.role, r.name, user);
+  }).catch(() => {
+    const cur = firebase.auth().currentUser;
+    if (!cur || cur.uid !== user.uid) return;
+    authRole = null;
+    showLoginScreen();
+    document.getElementById("loginError").textContent = "লগইন যাচাই করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।";
+  });
+}
 firebase.auth().onAuthStateChanged(user => {
   if (user) {
-    if (user.isAnonymous) {
-      authRole = 'guest'; authPhone = null; authName = 'অতিথি';
-    } else if (user.email === 'master@school.local') {
-      authRole = 'master'; authPhone = null; authName = 'ডেভেলপার';
-    } else {
-      authRole = 'teacher';
-      authPhone = user.email.replace('@school.local', '');
-      authName = authPhone;
-      refreshAuthName();
-    }
-    showAppAfterLogin();
+    if (user.isAnonymous) { applyRole('guest', 'অতিথি', user); return; }
+    if (_signingUp) return;   // সাইন আপের মাঝপথে — অনুরোধ জমা হওয়ার পর নিজেই চালু হবে
+    loadAndApplyRole(user);
   } else {
-    authRole = null; authPhone = null; authName = null;
+    authRole = null; authUid = null; authName = null; authEmail = null;
+    stopDataListeners();
+    allStudents = []; allTeachers = []; allResults = {}; pendingRequests = [];
+    updateApproveBtn();
     showLoginScreen();
   }
 });
+function recheckRole() {
+  const u = firebase.auth().currentUser;
+  if (u) loadAndApplyRole(u);
+}
+function showPendingScreen(role) {
+  document.body.classList.add('no-auth');
+  document.body.classList.remove('is-guest');
+  document.getElementById("loginPage").classList.add("hidden");
+  document.getElementById("mainContent").classList.add("hidden");
+  document.getElementById("headerMenuBtn").classList.add("hidden");
+  document.getElementById("headerGuestLoginBtn").classList.add("hidden");
+  document.getElementById("pendingPage").classList.remove("hidden");
+  const isPending = role === 'pending';
+  document.getElementById("pendingIcon").textContent = isPending ? "⏳" : "⚠️";
+  document.getElementById("pendingTitle").textContent = isPending ? "অনুমোদনের অপেক্ষায়" : "অনুমতি নেই";
+  document.getElementById("pendingMsg").textContent = isPending
+    ? "আপনার সাইন আপ অনুরোধ জমা হয়েছে। Admin অনুমোদন দিলে আপনি ঢুকতে পারবেন। অনুমোদনের পর নিচের বাটন চাপুন।"
+    : "এই ইমেইলের জন্য শিক্ষক হিসেবে কোনো অনুমতি নেই (অনুরোধ বাতিল বা মুছে ফেলা হয়ে থাকতে পারে)। চাইলে নতুন করে অনুরোধ পাঠান।";
+  document.getElementById("pendingRecheckBtn").classList.toggle("hidden", !isPending);
+  document.getElementById("pendingRerequestBtn").classList.toggle("hidden", isPending);
+}
+
+// ---------- সাইন আপ (শুধু শিক্ষকদের জন্য; Admin অনুমোদন না দিলে কোনো ডাটা দেখা যায় না) ----------
+let _reRequest = false;
+function bn2en(str) { return String(str || '').replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d)); }
+function openSignup(reRequest) {
+  _reRequest = !!reRequest;
+  document.getElementById("suDesig").innerHTML = DESIGNATIONS.map(d => `<option value="${d}">${d}</option>`).join('');
+  ['suName','suPhone','suEmail','suPw','suPw2'].forEach(id => { document.getElementById(id).value = ""; });
+  document.getElementById("suError").textContent = "";
+  document.getElementById("suAccountFields").classList.toggle("hidden", _reRequest);
+  document.getElementById("signupModal").classList.add("active");
+}
+function closeSignup() { document.getElementById("signupModal").classList.remove("active"); }
+function writeSignupRequest(user, p) {
+  return db.collection("signupRequests").doc(user.uid).set({
+    name: p.name, designation: p.designation, phone: p.phone, email: user.email,
+    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+  });
+}
+function submitSignup() {
+  const err = document.getElementById("suError");
+  const btn = document.getElementById("suSubmitBtn");
+  err.textContent = "";
+  const name = document.getElementById("suName").value.trim();
+  const designation = document.getElementById("suDesig").value;
+  const phone = bn2en(document.getElementById("suPhone").value).replace(/[\s-]/g, '');
+  if (!name) { err.textContent = "নাম লিখুন।"; return; }
+  if (!/^\+?\d{10,15}$/.test(phone)) { err.textContent = "সঠিক ফোন নাম্বার দিন।"; return; }
+  const payload = { name, designation, phone };
+  if (_reRequest) {
+    const u = firebase.auth().currentUser;
+    if (!u) { err.textContent = "লগইন করা নেই।"; return; }
+    btn.disabled = true;
+    writeSignupRequest(u, payload)
+      .then(() => { closeSignup(); loadAndApplyRole(u); })
+      .catch(e => { err.textContent = "জমা দেওয়া যায়নি। (" + (e.code || e.message) + ")"; })
+      .finally(() => { btn.disabled = false; });
+    return;
+  }
+  const email = document.getElementById("suEmail").value.trim().toLowerCase();
+  const pw = document.getElementById("suPw").value;
+  const pw2 = document.getElementById("suPw2").value;
+  if (!/^\S+@\S+\.\S+$/.test(email)) { err.textContent = "সঠিক ইমেইল দিন।"; return; }
+  if (pw.length < 6) { err.textContent = "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।"; return; }
+  if (pw !== pw2) { err.textContent = "পাসওয়ার্ড মিলছে না।"; return; }
+  btn.disabled = true; _signingUp = true;
+  firebase.auth().createUserWithEmailAndPassword(email, pw)
+    .then(cred => writeSignupRequest(cred.user, payload).then(() => cred.user))
+    .then(user => { _signingUp = false; closeSignup(); loadAndApplyRole(user); })
+    .catch(e => {
+      _signingUp = false;
+      const cur = firebase.auth().currentUser;
+      if (cur && !cur.isAnonymous) { closeSignup(); loadAndApplyRole(cur); return; } // অ্যাকাউন্ট হয়েছে, অনুরোধ লেখা যায়নি → "আবার অনুরোধ" স্ক্রিন
+      const c = (e && e.code) || "";
+      err.textContent = c === "auth/email-already-in-use" ? "এই ইমেইলে আগেই অ্যাকাউন্ট আছে। লগইন করুন, ভুলে গেলে \"পাসওয়ার্ড ভুলে গেছেন?\" চাপুন।"
+        : c === "auth/weak-password" ? "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।"
+        : c === "auth/invalid-email" ? "ইমেইলটি সঠিক নয়।"
+        : c === "auth/operation-not-allowed" ? "Firebase-এ Email/Password লগইন চালু করা নেই।"
+        : c === "auth/network-request-failed" ? "ইন্টারনেট সংযোগে সমস্যা।"
+        : "সাইন আপ করা যায়নি। (" + (c || (e && e.message) || "") + ")";
+    })
+    .finally(() => { btn.disabled = false; });
+}
+
+// ---------- Admin: অনুমোদনের অপেক্ষায় থাকা শিক্ষক ----------
+function buildPendingHtml() {
+  if (authRole !== 'master' || !pendingRequests.length) return '';
+  let h = `<div class="section-divider">⏳ অনুমোদনের অপেক্ষায় (${pendingRequests.length})</div>`;
+  pendingRequests.forEach(r => {
+    h += `
+      <div class="student-card" style="border-left:4px solid #F59E0B;">
+        <div class="student-top">
+          <div class="student-info">
+            <div class="name">${escapeHtml(r.name || '')}</div>
+            <div class="father">${escapeHtml(r.designation || '')}</div>
+            <div class="phone-num">${escapeHtml(r.phone || '')}</div>
+            <div class="father" style="word-break:break-all;">${escapeHtml(r.email || '')}</div>
+          </div>
+        </div>
+        <div class="student-actions">
+          <button class="edit-btn" onclick="approveRequest('${r.id}')">✅ অনুমোদন</button>
+          <button class="del-btn" onclick="rejectRequest('${r.id}')">❌ বাদ দিন</button>
+        </div>
+      </div>`;
+  });
+  return h;
+}
+function approveRequest(uid) {
+  const r = pendingRequests.find(x => x.id === uid);
+  if (!r) return;
+  if (allTeachers.length >= MAX_TEACHERS) { alert("শিক্ষকের সর্বোচ্চ সংখ্যা পূর্ণ। সেটিংস থেকে সংখ্যা বাড়ান।"); return; }
+  const serial = Math.max(0, ...allTeachers.map(t => t.serial || 0)) + 1;
+  // ১) approved তালিকায় ঢোকার অনুমতি  ২) শিক্ষক তালিকায় নাম  ৩) অনুরোধ মুছে ফেলা
+  db.collection("approved").doc(uid).set({ trusted: true, email: String(r.email || '').toLowerCase() })
+    .then(() => db.collection("teachers").doc(uid).set({ name: r.name, designation: r.designation, serial, qualification: '', phone: r.phone || '', email: r.email || '' }))
+    .then(() => db.collection("signupRequests").doc(uid).delete())
+    .then(() => logActivity("শিক্ষক অনুমোদন: " + r.name))
+    .catch(e => alert("সমস্যা: " + e.message));
+}
+function rejectRequest(uid) {
+  const r = pendingRequests.find(x => x.id === uid);
+  if (!r || !confirm(r.name + " এর অনুরোধ বাদ দেবেন?")) return;
+  db.collection("signupRequests").doc(uid).delete().catch(e => alert("সমস্যা: " + e.message));
+}
 function attemptGuestLogin() {
   const errEl = document.getElementById("loginError");
   errEl.textContent = "";
   firebase.auth().signInAnonymously().catch(() => { errEl.textContent = "অতিথি হিসেবে ঢুকতে সমস্যা হয়েছে।"; });
 }
 function showAppAfterLogin() {
+  document.body.classList.remove('no-auth');
   document.getElementById("loginPage").classList.add("hidden");
+  document.getElementById("pendingPage").classList.add("hidden");
   document.getElementById("mainContent").classList.remove("hidden");
   const isGuest = authRole === 'guest';
+  document.body.classList.toggle('is-guest', isGuest);
   document.getElementById("headerMenuBtn").classList.toggle("hidden", isGuest);
   document.getElementById("headerGuestLoginBtn").classList.toggle("hidden", !isGuest);
   const schoolInfoBtn = document.getElementById("schoolInfoHomeBtn");
   if (schoolInfoBtn) schoolInfoBtn.classList.toggle("hidden", isGuest);
 }
 function showLoginScreen() {
+  document.body.classList.add('no-auth');
+  document.body.classList.remove('is-guest');
+  document.getElementById("pendingPage").classList.add("hidden");
   document.getElementById("loginPage").classList.remove("hidden");
   document.getElementById("mainContent").classList.add("hidden");
   document.getElementById("headerMenuBtn").classList.add("hidden");
@@ -736,10 +901,11 @@ function attemptLogin() {
   const btn = document.getElementById("loginSubmitBtn");
   const remember = document.getElementById("loginRemember").checked;
   errEl.textContent = "";
-  if (!uname) { errEl.textContent = "ফোন নাম্বার লিখুন।"; return; }
+  if (!uname) { errEl.textContent = "ইমেইল লিখুন।"; return; }
+  if (!/^\S+@\S+\.\S+$/.test(uname)) { errEl.textContent = "সঠিক ইমেইল লিখুন।"; return; }
   if (!pw) { errEl.textContent = "পাসওয়ার্ড দিন।"; return; }
   btn.disabled = true;
-  const email = (uname.toLowerCase() === "admin") ? "master@school.local" : (uname + "@school.local");
+  const email = uname.toLowerCase();
   // "আমাকে মনে রাখুন" টিক না থাকলে ব্রাউজার/ট্যাব বন্ধ করলেই লগআউট হয়ে যাবে (SESSION),
   // টিক থাকলে পরের বার খুললেও লগইন থেকে যাবে (LOCAL) — এটাই ডিফল্ট আচরণ।
   const persistence = remember
@@ -747,10 +913,20 @@ function attemptLogin() {
     : firebase.auth.Persistence.SESSION;
   firebase.auth().setPersistence(persistence)
     .then(() => firebase.auth().signInWithEmailAndPassword(email, pw))
-    .catch(() => { errEl.textContent = "ভুল ফোন নাম্বার বা পাসওয়ার্ড।"; })
+    .then(cred => { if (!authRole && cred && cred.user) loadAndApplyRole(cred.user); })
+    .catch(err => {
+      const c = (err && err.code) ? err.code : "";
+      errEl.textContent = c === "auth/operation-not-allowed" ? "Firebase-এ Email/Password লগইন চালু করা নেই। (" + c + ")"
+        : c === "auth/network-request-failed" ? "ইন্টারনেট সংযোগে সমস্যা। (" + c + ")"
+        : "ইমেইল বা পাসওয়ার্ড ভুল।" + (c ? " (" + c + ")" : "");
+    })
     .finally(() => { btn.disabled = false; });
 }
-function openForgotPasswordInfo() {
+function openForgotPasswordInfo(prefillEmail) {
+  const inp = document.getElementById("forgotEmailInput");
+  inp.value = (typeof prefillEmail === 'string' && prefillEmail) ? prefillEmail : (document.getElementById("loginUsername").value.trim() || "");
+  const st = document.getElementById("forgotStatus");
+  st.textContent = "";
   const box = document.getElementById("forgotPasswordContacts");
   let html = '';
   if (typeof developerInfo !== 'undefined' && developerInfo.phone) {
@@ -759,35 +935,17 @@ function openForgotPasswordInfo() {
   if (typeof developerInfo !== 'undefined' && developerInfo.email) {
     html += `<a class="dev-contact-modal-box" href="mailto:${escapeHtml(developerInfo.email)}"><span class="dcmb-icon">📧</span><span>${escapeHtml(developerInfo.email)}</span></a>`;
   }
-  if (!html) html = `<div class="no-result">ডেভেলপারের যোগাযোগের তথ্য এখনো যোগ করা হয়নি।</div>`;
   box.innerHTML = html;
   document.getElementById("forgotPasswordModal").classList.add("active");
 }
-
-// ============ EmailJS কনফিগারেশন ============
-// ⚠️ নিচের তিনটা মান অবশ্যই আপনার EmailJS ড্যাশবোর্ড থেকে বসাতে হবে,
-// নাহলে মাস্টার পাসওয়ার্ড ইমেইল ফিচারগুলো কাজ করবে না।
-const EMAILJS_PUBLIC_KEY  = "DXQ1C6JevFrfjxqpr";   // Account → General → Public Key
-const EMAILJS_SERVICE_ID  = "service_tsu2ctq";   // Email Services → Service ID
-const EMAILJS_TEMPLATE_ID = "template_avy0eu4";  // Email Templates → Template ID
-// টেমপ্লেটে এই ৬টা ভ্যারিয়েবল ব্যবহার করা হয়: {{subject}}, {{intro}}, {{name}}, {{new_password}}, {{time}}, {{school_name}}
-// (বিস্তারিত কপি-পেস্ট টেমপ্লেট setup-guide.md ফাইলে দেওয়া আছে)
-if (typeof emailjs !== "undefined" && EMAILJS_PUBLIC_KEY.indexOf("YOUR_") !== 0) {
-  emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
-}
-function sendDeveloperEmail(newPasswordValue, subject, intro) {
-  if (typeof emailjs === "undefined" || EMAILJS_PUBLIC_KEY.indexOf("YOUR_") === 0) {
-    console.warn("EmailJS কনফিগার করা হয়নি — ইমেইল পাঠানো যায়নি।");
-    return Promise.reject(new Error("EmailJS not configured"));
-  }
-  return emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
-    name: schoolName,
-    new_password: newPasswordValue,
-    time: new Date().toLocaleString("bn-BD", { dateStyle: "medium", timeStyle: "short" }),
-    school_name: schoolName,
-    subject: subject,
-    intro: intro
-  });
+function sendResetEmail() {
+  const email = document.getElementById("forgotEmailInput").value.trim().toLowerCase();
+  const st = document.getElementById("forgotStatus");
+  if (!/^\S+@\S+\.\S+$/.test(email)) { st.style.color = "#DC2626"; st.textContent = "সঠিক ইমেইল লিখুন।"; return; }
+  st.style.color = "#64748B"; st.textContent = "পাঠানো হচ্ছে...";
+  firebase.auth().sendPasswordResetEmail(email)
+    .then(() => { st.style.color = "#16A34A"; st.textContent = "✅ রিসেট লিংক পাঠানো হয়েছে। ইনবক্স এবং স্প্যাম ফোল্ডার দেখুন।"; })
+    .catch(e => { st.style.color = "#DC2626"; st.textContent = (e && e.code === "auth/network-request-failed") ? "ইন্টারনেট সংযোগে সমস্যা।" : "পাঠানো যায়নি। (" + ((e && e.code) || "") + ")"; });
 }
 
 // ============ DATA ============
@@ -957,20 +1115,8 @@ function escapeHtml(str) {
 }
 
 // ============ FIREBASE LOAD ============
-function loadPasswords() {
-  db.collection("settings").doc("passwords").get().then(doc => {
-    if (doc.exists) {
-      savedPassword = doc.data().userPassword || '1234';
-      MASTER_PASSWORD = doc.data().masterPassword || 'School@2025';
-    } else {
-      db.collection("settings").doc("passwords").set({ userPassword:'1234', masterPassword:'School@2025' });
-    }
-    passwordsLoaded = true;
-  }).catch(() => { passwordsLoaded = true; });
-}
-
 function loadSubjects() {
-  db.collection("settings").doc("subjects").onSnapshot(doc => {
+  return db.collection("settings").doc("subjects").onSnapshot(doc => {
     if (doc.exists) {
       const raw = doc.data() || {};
       classSubjects = raw.__json ? (JSON.parse(raw.__json) || {}) : raw;
@@ -1041,13 +1187,7 @@ function renderDeveloperProfile() {
   el.innerHTML = `
     <div class="dev-banner">${avatarHtml}</div>
     <div class="dev-card">${fieldsHtml}</div>
-    ${contactHtml}
-    <div class="dev-code-icon" onclick="openMasterPwFromSettings()" title="Master Password Reset">
-      <span class="code-window">
-        <span class="cw-topbar"><span></span><span></span><span></span><i></i></span>
-        <span class="cw-body">&lt;/&gt;</span>
-      </span>
-    </div>`;
+    ${contactHtml}`;
 }
 function renderDeveloperEditForm() {
   tempDevFields = JSON.parse(JSON.stringify(developerInfo.fields));
@@ -1223,10 +1363,6 @@ function openSchoolNameFromSettings() {
     document.getElementById("schoolNameModal").classList.add("active");
   });
 }
-function viewSchoolPassword() {
-  // সেটিংস পেজে ঢুকতেই মাস্টার পাসওয়ার্ড লেগেছে, তাই এখানে আলাদা করে আর গেট লাগছে না।
-  alert("🔑 এই স্কুলের বর্তমান পাসওয়ার্ড: " + savedPassword);
-}
 function saveSchoolName() {
   const newName = document.getElementById("newSchoolName").value.trim();
   if (!newName) { document.getElementById("schoolNameError").textContent = "নাম লিখুন!"; return; }
@@ -1239,6 +1375,7 @@ function saveSchoolName() {
 
 // ============ SETTINGS PAGE (centralized master-password settings) ============
 function openSettingsPage() {
+  if (authRole !== 'master') return;
   currentPage = 'settings';
   document.getElementById("developerPage").classList.add("hidden");
   document.getElementById("settingsPage").classList.remove("hidden");
@@ -1252,15 +1389,6 @@ function closeSettingsPage() {
 }
 function renderSettingsPage() {
   document.getElementById("settingsContent").innerHTML = `
-    <button class="settings-row" onclick="openChangePassword()">
-      <span class="settings-icon">✏️</span>
-      <span class="settings-label">নিজের (মাস্টার) পাসওয়ার্ড পরিবর্তন করুন</span>
-      <span class="settings-chev">›</span>
-    </button>
-    <div class="settings-row" style="cursor:default;background:#F8FAFC;">
-      <span class="settings-icon">ℹ️</span>
-      <span class="settings-label" style="font-size:12px;color:#64748B;font-weight:500;">এখন প্রতিটা শিক্ষকের নিজস্ব লগইন (ফোন নাম্বার + পাসওয়ার্ড)। কারো পাসওয়ার্ড ভুলে গেলে Firebase Console → Authentication → Users থেকে রিসেট করুন।</span>
-    </div>
     <button class="settings-row" onclick="openSchoolNameFromSettings()">
       <span class="settings-icon">🏫</span>
       <span class="settings-label">স্কুলের নাম পরিবর্তন</span>
@@ -1300,13 +1428,6 @@ function renderSettingsSubjectClassList() {
   });
   document.getElementById("settingsContent").innerHTML = html;
 }
-function openMasterPwFromSettings() {
-  document.getElementById("oldMasterPw").value = "";
-  document.getElementById("newMasterPw").value = "";
-  document.getElementById("confirmMasterPw").value = "";
-  document.getElementById("masterPwError").textContent = "";
-  document.getElementById("masterPwModal").classList.add("active");
-}
 function openMaxTeacherFromSettings() {
   requireMasterPassword(() => {
     document.getElementById("maxTeacherInput").value = MAX_TEACHERS;
@@ -1323,6 +1444,8 @@ function openDeveloperPage() {
   document.getElementById("loginPage").classList.add("hidden");
   document.getElementById("developerPage").classList.remove("hidden");
   window.scrollTo(0, 0);
+  const _gear = document.querySelector(".dev-header-right");
+  if (_gear) _gear.style.visibility = (authRole === 'master') ? "visible" : "hidden";
   renderDeveloperProfile();
   history.pushState({ page:"developer" }, "");
 }
@@ -1343,7 +1466,7 @@ function closeDeveloperPage() {
 function renderHome() {
   currentPage = 'home';
   document.getElementById("totalLabel").textContent = "মোট " + allStudents.length + " জন শিক্ষার্থী";
-  document.getElementById("teacherCountLabel").textContent = allTeachers.length + " জন শিক্ষক";
+  document.getElementById("teacherCountLabel").textContent = allTeachers.length + " জন শিক্ষক" + (authRole === 'master' && pendingRequests.length ? " · ⏳ " + pendingRequests.length + " জন অপেক্ষায়" : "");
   const c = document.getElementById("classList");
   c.innerHTML = "";
   classOrder.forEach(cls => {
@@ -1520,7 +1643,11 @@ function closeStubPageVisual() {
 // কী পরিবর্তন হয়েছে + কখন + কে করেছে — প্রতিটা শিক্ষকের নিজস্ব লগইন থাকায় এখন এটাও রাখা যায়।
 function logActivity(message) {
   const actor = authName || 'অজানা';
-  db.collection("activityLog").add({ message, actor, time: new Date().toISOString() }).catch(() => {});
+  db.collection("activityLog").add({ message, actor, by: authUid, at: firebase.firestore.FieldValue.serverTimestamp(), time: new Date().toISOString() }).catch(() => {});
+}
+function logTimeISO(r) {
+  try { if (r.at && typeof r.at.toDate === 'function') return r.at.toDate().toISOString(); } catch (e) {}
+  return r.at || r.time;
 }
 function renderActivityLogPage() {
   document.getElementById("stubPage").innerHTML = `
@@ -1530,7 +1657,7 @@ function renderActivityLogPage() {
     </div>
     <div id="activityLogList"><div class="no-result">লোড হচ্ছে...</div></div>`;
   db.collection("activityLog").get().then(snap => {
-    const rows = snap.docs.map(d => d.data()).sort((a,b) => new Date(b.time) - new Date(a.time)).slice(0, 100);
+    const rows = snap.docs.map(d => d.data()).sort((a,b) => new Date(logTimeISO(b)) - new Date(logTimeISO(a))).slice(0, 100);
     const list = document.getElementById("activityLogList");
     if (!list) return;
     if (!rows.length) { list.innerHTML = `<div class="no-result">এখনো কোনো পরিবর্তনের রেকর্ড নেই</div>`; return; }
@@ -1540,7 +1667,7 @@ function renderActivityLogPage() {
           ${escapeHtml(r.message)}
           ${r.actor ? `<div style="font-size:11px;color:#2563EB;font-weight:600;margin-top:2px;">— ${escapeHtml(r.actor)}</div>` : ''}
         </div>
-        <div class="school-info-row-value" style="font-weight:500;font-size:12px;color:#94A3B8;white-space:nowrap;">${formatLogTime(r.time)}</div>
+        <div class="school-info-row-value" style="font-weight:500;font-size:12px;color:#94A3B8;white-space:nowrap;">${formatLogTime(logTimeISO(r))}</div>
       </div>`).join('');
   }).catch(() => {
     const list = document.getElementById("activityLogList");
@@ -1989,10 +2116,10 @@ function saveGalleryEvent() {
     tempGalleryPhotoURL = '';
   }).catch(e => alert("সমস্যা: " + e.message));
 }
-db.collection("galleryEvents").onSnapshot(snap => {
+_listenersStaff.push(() => db.collection("galleryEvents").onSnapshot(snap => {
   galleryEvents = snap.docs.map(d => ({ id: d.id, ...d.data() }));
   if (stubPageKey === 'gallery') renderGalleryPage();
-});
+}, e => console.warn("galleryEvents:", e.message)));
 
 // ============ এক্সেল এক্সপোর্ট ============
 function renderCsvExportPage() {
@@ -2129,7 +2256,7 @@ function confirmExcelImport() {
 }
 
 // ============ ডাটা ব্যাকআপ/রিস্টোর ============
-const BACKUP_COLLECTIONS = ['students','teachers','results','settings','galleryEvents','activityLog'];
+const BACKUP_COLLECTIONS = ['students','teachers','results','settings','galleryEvents'];
 function renderBackupRestorePage() {
   document.getElementById("stubPage").innerHTML = `
     <div class="back-row">
@@ -2139,7 +2266,7 @@ function renderBackupRestorePage() {
     <div class="school-info-card">
       <div class="school-info-card-title"><span>ব্যাকআপ নিন</span></div>
       <div style="font-size:13px;color:#64748B;margin-bottom:12px;">পুরো স্কুলের সব ডাটা (শিক্ষার্থী, শিক্ষক, রেজাল্ট, স্কুলের তথ্য) একটা ফাইলে ডাউনলোড হবে। এই ফাইলটা নিরাপদ জায়গায় রেখে দাও।</div>
-      <button class="cert-download-btn" onclick="requireMasterPassword(downloadBackup)">📥 এখনই ব্যাকআপ ডাউনলোড করুন</button>
+      <button class="cert-download-btn" onclick="downloadBackup()">📥 এখনই ব্যাকআপ ডাউনলোড করুন</button>
     </div>
     <div class="school-info-card">
       <div class="school-info-card-title"><span>রিস্টোর করুন</span></div>
@@ -2169,6 +2296,7 @@ function downloadBackup() {
   });
 }
 function handleRestoreFile(input) {
+  if (authRole !== 'master') { alert("রিস্টোর শুধু Admin করতে পারবেন।"); input.value = ''; return; }
   const file = input.files[0];
   if (!file) return;
   if (!confirm("বর্তমান সব ডাটা মুছে ব্যাকআপ ফাইলের ডাটা বসানো হবে। নিশ্চিত?")) return;
@@ -3401,7 +3529,6 @@ function renderTeacherPage() {
   const headTeachers = allTeachers.filter(t=>isHeadTeacher(t.designation)).sort((a,b)=>(a.serial||99)-(b.serial||99));
   const actingHeads = allTeachers.filter(t=>isActingHead(t.designation)).sort((a,b)=>(a.serial||99)-(b.serial||99));
   const assistants = allTeachers.filter(t=>t.designation==="সহকারী শিক্ষক").sort((a,b)=>(a.serial||99)-(b.serial||99));
-  const canAdd = allTeachers.length < MAX_TEACHERS;
 
   let html = `
     <div class="back-row">
@@ -3413,7 +3540,7 @@ function renderTeacherPage() {
         </div>
       </div>
     </div>
-    <div class="section-divider">প্রধান শিক্ষক</div>`;
+    ${buildPendingHtml()}<div class="section-divider">প্রধান শিক্ষক</div>`;
 
   if (!headTeachers.length) html += `<div class="vacant-box">⚠️ প্রধান শিক্ষক পদটি শূন্য</div>`;
   headTeachers.forEach(t => { html += renderTeacherCard(t, '#0D2561'); });
@@ -3423,32 +3550,6 @@ function renderTeacherPage() {
   actingHeads.forEach(t => { html += renderTeacherCard({...t, designation:'সহকারী শিক্ষক'}, '#7C3AED'); });
   assistants.forEach(t => { html += renderTeacherCard(t, '#1440A0'); });
 
-  if (authRole === 'guest') {
-    // অতিথির জন্য অ্যাড/এডিট কিছুই দেখানো হয় না, renderTeacherCard() নিজেও নাম ছাড়া কিছু দেখাবে না
-  } else if (canAdd && !addingTeacher) {
-    html += `<button class="add-student-trigger" onclick="showAddTeacher()">+ নতুন শিক্ষক যোগ করুন</button>`;
-  } else if (addingTeacher) {
-    html += `
-      <div class="add-card">
-        <div class="add-title">নতুন শিক্ষক</div>
-        <div class="form-label">সিরিয়াল নম্বর</div>
-        <input class="form-input" id="atSerial" type="number" placeholder="সিরিয়াল" />
-        <div class="form-label">শিক্ষকের নাম</div>
-        <input class="form-input" id="atName" placeholder="শিক্ষকের নাম" />
-        <div class="form-label">পদবী</div>
-        <select class="form-input class-select" id="atDesig">
-          ${DESIGNATIONS.map(d=>`<option value="${d}">${d}</option>`).join('')}
-        </select>
-        <div class="form-label">শিক্ষাগত যোগ্যতা</div>
-        <input class="form-input" id="atQualification" placeholder="যেমনঃ এম.এ, বি.এড" />
-        <div class="form-label">ফোন নাম্বার</div>
-        <input class="form-input" id="atPhone" type="tel" placeholder="ফোন নাম্বার" />
-        <div class="btn-row">
-          <button class="btn-primary" onclick="addTeacher()">যোগ করুন</button>
-          <button class="btn-secondary" onclick="cancelAddTeacher()">বাতিল</button>
-        </div>
-      </div>`;
-  }
   document.getElementById("teacherPage").innerHTML = html;
 }
 
@@ -3508,7 +3609,7 @@ function renderTeacherCard(t, borderColor) {
       </div>
       <div class="student-actions">
         <button class="edit-btn" onclick="startTeacherEdit('${t.id}')">✏️ সম্পাদনা</button>
-        <button class="del-btn" onclick="deleteTeacher('${t.id}','${t.name.replace(/'/g,"\\'")}')">🗑️ মুছুন</button>
+        ${authRole === 'master' ? `<button class="del-btn" onclick="deleteTeacher('${t.id}','${t.name.replace(/'/g,"\\'")}')">🗑️ মুছুন</button>` : ''}
       </div>
     </div>`;
 }
@@ -3516,52 +3617,25 @@ function renderTeacherCard(t, borderColor) {
 function startTeacherEdit(id) { requirePassword(() => { editingTeacherId = id; addingTeacher = false; renderTeacherPage(); }); }
 function cancelTeacherEdit() { editingTeacherId = null; renderTeacherPage(); }
 function saveTeacher(id) {
-  // ডকুমেন্টের আইডি-ই এখন ফোন নাম্বার (এটাই লগইন ইউজারনেম) — তাই ফোন নাম্বার বদলালে
-  // পুরনো ডকুমেন্ট মুছে নতুন আইডিতে নতুন করে বানাতে হয়, সাথে নতুন লগইন অ্যাকাউন্টও তৈরি হয়।
   const name = document.getElementById("etName").value.trim();
   const designation = document.getElementById("etDesig").value;
   const serial = parseInt(document.getElementById("etSerial").value)||99;
   const qualification = document.getElementById("etQualification").value.trim();
-  const phone = document.getElementById("etPhone").value.trim();
+  const phone = bn2en(document.getElementById("etPhone").value).replace(/[\s-]/g, '');
   if (!name) return;
-  if (!phone) { alert("ফোন নাম্বার আবশ্যক — এটাই এখন শিক্ষকের লগইন ইউজারনেম!"); return; }
-  if (phone === id) {
-    db.collection("teachers").doc(id).update({ name, designation, serial, qualification, phone })
-      .then(() => { editingTeacherId = null; renderTeacherPage(); }).catch(e => alert("সমস্যা: " + e.message));
-  } else {
-    db.collection("teachers").doc(phone).set({ name, designation, serial, qualification, phone })
-      .then(() => createTeacherAuthAccount(phone, '1234'))
-      .then(() => db.collection("teachers").doc(id).delete())
-      .then(() => { editingTeacherId = null; renderTeacherPage(); alert("✅ ফোন নাম্বার বদলেছে — নতুন নাম্বারে লগইনের ডিফল্ট পাসওয়ার্ড: 1234"); })
-      .catch(e => alert("সমস্যা: " + e.message));
-  }
-}
-function deleteTeacher(id, name) {
-  requirePassword(() => {
-    if (!confirm(name + " কে মুছে ফেলবেন? এর ফলে তার লগইন অ্যাক্সেসও সাথে সাথে বন্ধ হয়ে যাবে।")) return;
-    db.collection("teachers").doc(id).delete().catch(e => alert("সমস্যা: " + e.message));
-  });
-}
-function showAddTeacher() { requirePassword(() => { addingTeacher = true; editingTeacherId = null; renderTeacherPage(); }); }
-function cancelAddTeacher() { addingTeacher = false; renderTeacherPage(); }
-function addTeacher() {
-  // শিক্ষকের ফোন নাম্বারকেই ডকুমেন্ট আইডি হিসেবে ব্যবহার করা হচ্ছে (অটো-জেনারেটেড আইডির বদলে) —
-  // এতে Firestore-এর নিরাপত্তা-নিয়মে সরাসরি চেক করা যায় এই ফোন নাম্বার এখনো সক্রিয় আছে কিনা।
-  const name = document.getElementById("atName").value.trim();
-  const phone = document.getElementById("atPhone").value.trim();
-  if (!name) { alert("নাম দিন!"); return; }
-  if (!phone) { alert("ফোন নাম্বার দিন — এটাই এখন শিক্ষকের লগইন ইউজারনেম হবে!"); return; }
-  db.collection("teachers").doc(phone).set({
-    name,
-    designation: document.getElementById("atDesig").value,
-    serial: parseInt(document.getElementById("atSerial").value)||99,
-    qualification: document.getElementById("atQualification").value.trim(),
-    phone
-  }).then(() => createTeacherAuthAccount(phone, '1234'))
-    .then(() => { addingTeacher = false; renderTeacherPage(); alert("✅ শিক্ষক যোগ হয়েছে — লগইন ইউজারনেম: " + phone + ", ডিফল্ট পাসওয়ার্ড: 1234"); })
+  db.collection("teachers").doc(id).update({ name, designation, serial, qualification, phone })
+    .then(() => { editingTeacherId = null; renderTeacherPage(); })
     .catch(e => alert("সমস্যা: " + e.message));
 }
-
+function deleteTeacher(id, name) {
+  requireMasterPassword(() => {
+    if (!confirm(name + " কে মুছে ফেলবেন? এর ফলে তার লগইন অ্যাক্সেসও সাথে সাথে বন্ধ হয়ে যাবে।")) return;
+    // আগে ঢোকার অনুমতি (approved) কাটা, তারপর শিক্ষক তালিকা থেকে নাম মোছা
+    db.collection("approved").doc(id).delete()
+      .then(() => db.collection("teachers").doc(id).delete())
+      .catch(e => alert("সমস্যা: " + e.message));
+  });
+}
 // ============ SEARCH ============
 function onSearch() {
   const q = document.getElementById("searchInput").value.trim();
@@ -3620,10 +3694,11 @@ function saveMaxTeachers() {
 // ============ SETTINGS ============
 function handleSettingsClick() {
   if (!document.getElementById("developerPage").classList.contains("hidden")) {
-    requireMasterPassword(openSettingsPage);
+    if (authRole === 'master') openSettingsPage();
   } else { openChangePassword(); }
 }
 function openChangePassword() {
+  if (authRole === 'guest') return;
   document.getElementById("oldPw").value = "";
   document.getElementById("newPw").value = "";
   document.getElementById("confirmPw").value = "";
@@ -3644,111 +3719,26 @@ function doChangePassword() {
   // পুরনো পাসওয়ার্ড ঠিক আছে কিনা যাচাই করার জন্য আবার সাইন-ইন করে দেখা হচ্ছে (নিরাপত্তার জন্য)
   firebase.auth().signInWithEmailAndPassword(user.email, old)
     .then(() => user.updatePassword(nw))
-    .then(() => {
-      if (user.email === 'master@school.local') {
-        MASTER_PASSWORD = nw;
-        return db.collection("settings").doc("passwords").update({ masterPassword: nw }).catch(() => {});
-      }
-    })
     .then(() => { document.getElementById("changePwModal").classList.remove("active"); alert("✅ পাসওয়ার্ড পরিবর্তন হয়েছে!"); })
     .catch(() => { err.textContent = "পুরনো পাসওয়ার্ড ভুল!"; });
 }
 // EmailJS লাগে না — সরাসরি ফোনের মেইল/ডায়ালার অ্যাপ খুলে দেয়, তাই ভুয়া তথ্য
 // দেওয়ার সুযোগ নেই এবং কোনো পাঠানোর লিমিটও ফুরাবে না।
 function openSchoolForgotPassword() {
-  const mailBtn = document.getElementById("schoolForgotMailBtn");
-  const callBtn = document.getElementById("schoolForgotCallBtn");
-  const subject = encodeURIComponent("পাসওয়ার্ড সহায়তা — " + schoolName);
-  const body = encodeURIComponent("আসসালামু আলাইকুম,\nআমার স্কুলের পাসওয়ার্ড ভুলে গিয়েছি, সাহায্য করবেন।\n\nস্কুল: " + schoolName);
-  mailBtn.href = developerInfo.email ? ("mailto:" + developerInfo.email + "?subject=" + subject + "&body=" + body) : "#";
-  callBtn.href = developerInfo.phone ? ("tel:" + developerInfo.phone) : "#";
-  if (!developerInfo.email) mailBtn.style.opacity = "0.5";
-  if (!developerInfo.phone) callBtn.style.opacity = "0.5";
-  document.getElementById("schoolForgotModal").classList.add("active");
-}
-function saveMasterPassword() {
-  const oldPw = document.getElementById("oldMasterPw").value.trim();
-  const newPw = document.getElementById("newMasterPw").value.trim();
-  const confirmPw = document.getElementById("confirmMasterPw").value.trim();
-  const err = document.getElementById("masterPwError");
-  if (oldPw !== MASTER_PASSWORD) { err.textContent = "পুরনো মাস্টার পাসওয়ার্ড ভুল!"; return; }
-  if (newPw.length < 4) { err.textContent = "কমপক্ষে ৪ অক্ষর হতে হবে!"; return; }
-  if (newPw !== confirmPw) { err.textContent = "পাসওয়ার্ড মিলছে না!"; return; }
-  db.collection("settings").doc("passwords").update({ masterPassword: newPw })
-    .then(() => {
-      MASTER_PASSWORD = newPw;
-      document.getElementById("masterPwModal").classList.remove("active");
-      alert("✅ মাস্টার পাসওয়ার্ড পরিবর্তন হয়েছে!");
-      sendDeveloperEmail(newPw, "✅ মাস্টার পাসওয়ার্ড পরিবর্তন হয়েছে", "আপনার মাস্টার পাসওয়ার্ড নতুন করে সেট করা হয়েছে।").catch(() => {});
-    })
-    .catch(e => alert("সমস্যা: " + e.message));
-}
-function sendMasterPasswordToEmail() {
-  const status = document.getElementById("masterForgotStatus");
-  status.textContent = "⏳ পাঠানো হচ্ছে...";
-  sendDeveloperEmail(MASTER_PASSWORD, "🔑 মাস্টার পাসওয়ার্ড রিকভারি অনুরোধ", "আপনি মাস্টার পাসওয়ার্ড ভুলে গিয়ে রিকভারির অনুরোধ করেছিলেন, নিচে বর্তমান পাসওয়ার্ড দেওয়া হলো।").then(() => {
-    status.textContent = "✅ পাসওয়ার্ড আপনার ইমেইলে পাঠানো হয়েছে!";
-  }).catch(() => {
-    status.textContent = "❌ EmailJS কনফিগার করা নেই, ইমেইল পাঠানো যায়নি।";
-  });
+  document.getElementById("changePwModal").classList.remove("active");
+  openForgotPasswordInfo(authEmail || "");
 }
 
 // ============ PASSWORD ============
 function requirePassword(action) {
   if (authRole === 'teacher' || authRole === 'master') { action(); return; }
-  pendingAction = action;
-  document.getElementById("pwInput").value = "";
-  document.getElementById("pwError").textContent = "";
-  document.getElementById("pwModal").classList.add("active");
-  setTimeout(() => document.getElementById("pwInput").focus(), 100);
+  alert("এই কাজ করতে শিক্ষক হিসেবে লগইন প্রয়োজন।");
 }
-let pendingMasterAction = null;
-let masterAuthedThisSession = false; // একবার মাস্টার পাসওয়ার্ড দিলে এই সেশনে (পেজ রিফ্রেশ না করা পর্যন্ত) আর বারবার চাইবে না
+// সেটিংস ও সংশ্লিষ্ট কাজ শুধু Admin হিসেবে লগইন থাকলে চলে
 function requireMasterPassword(action) {
-  if (authRole === 'master' || masterAuthedThisSession) { action(); return; }
-  pendingMasterAction = action;
-  const box = document.createElement('div');
-  box.innerHTML = `
-    <div class="modal-overlay active" id="masterCheckModal">
-      <div class="modal-box">
-        <div class="modal-title">🔐 মাস্টার পাসওয়ার্ড দিন</div>
-        <div class="modal-sub">এই কাজের জন্য মাস্টার পাসওয়ার্ড প্রয়োজন</div>
-        <input class="modal-input pw" type="password" id="masterCheckInput" placeholder="••••" maxlength="30" />
-        <div class="modal-error" id="masterCheckError"></div>
-        <div class="modal-btns">
-          <button class="btn-primary" onclick="confirmMasterCheck()">নিশ্চিত করুন</button>
-          <button class="btn-secondary" onclick="closeMasterCheck()">বাতিল</button>
-        </div>
-      </div>
-    </div>`;
-  document.body.appendChild(box);
-  setTimeout(()=>document.getElementById("masterCheckInput").focus(),100);
+  if (authRole === 'master') { action(); return; }
+  alert("এই কাজ শুধু Admin করতে পারবেন।");
 }
-function confirmMasterCheck() {
-  const val = document.getElementById("masterCheckInput").value.trim();
-  if (val === MASTER_PASSWORD) {
-    masterAuthedThisSession = true;
-    const action = pendingMasterAction;
-    closeMasterCheck();
-    if (action) action();
-  } else { document.getElementById("masterCheckError").textContent = "ভুল মাস্টার পাসওয়ার্ড!"; }
-}
-function closeMasterCheck() {
-  const el = document.getElementById("masterCheckModal");
-  if (el) el.parentElement.remove();
-  pendingMasterAction = null;
-}
-let currentPassword = '';
-function confirmPassword() {
-  const val = document.getElementById("pwInput").value.trim();
-  if (!passwordsLoaded) { document.getElementById("pwError").textContent = "একটু অপেক্ষা করুন..."; return; }
-  if (val === savedPassword || val === MASTER_PASSWORD) {
-    currentPassword = val;
-    document.getElementById("pwModal").classList.remove("active");
-    if (pendingAction) { pendingAction(); pendingAction = null; }
-  } else { document.getElementById("pwError").textContent = "ভুল পাসওয়ার্ড!"; }
-}
-function closeModal() { document.getElementById("pwModal").classList.remove("active"); pendingAction = null; }
 
 // ============ BACK BUTTON ============
 window.addEventListener('popstate', function() {
@@ -3761,10 +3751,6 @@ window.addEventListener('popstate', function() {
   else if (currentPage === 'certificateForm') { openCertificateListPage(); }
   else if (currentPage === 'certificateList') { goBackToClass(); }
   else if (currentPage !== 'home') { goBackHome(); }
-});
-document.addEventListener("keydown", e => {
-  if (e.key === "Enter" && document.getElementById("pwModal").classList.contains("active")) confirmPassword();
-  if (e.key === "Enter" && document.getElementById("masterCheckInput")) confirmMasterCheck();
 });
 
 // ⚠️ এটা প্রকৃত নিরাপত্তা না, শুধু সাধারণ ব্যবহারকারীদের নিরুৎসাহিত করার জন্য।
@@ -3781,31 +3767,36 @@ document.addEventListener("keydown", e => {
 // ============ INIT ============
 updateSchoolNameDisplay();
 renderDrawerMenu();
-loadPasswords();
-loadSubjects();
+_listenersAll.push(loadSubjects);
 loadDeveloperInfo();
 loadSchoolInfo();
 renderHome(); // প্রথমবার খালি হলেও শ্রেণী বোতাম দেখাবে
 
-db.collection("students").onSnapshot(snap => {
+_listenersAll.push(() => db.collection("students").onSnapshot(snap => {
   allStudents = snap.docs.map(d => ({ id:d.id, ...d.data(), roll:parseInt(d.data().roll)||9999 }));
   if (currentPage==='home') { renderHome(); updateSubtitle(); }
   else if (currentPage==='student') { renderStudentPage(); }
-});
+}, e => console.warn("students:", e.message)));
 
-db.collection("teachers").onSnapshot(snap => {
+_listenersAll.push(() => db.collection("teachers").onSnapshot(snap => {
   allTeachers = snap.docs.map(d => ({ id:d.id, ...d.data() }));
-  refreshAuthName(); // ফোন নাম্বার থেকে আসল নাম বসানো, অ্যাক্টিভিটি লগে দেখানোর জন্য
   if (currentPage==='home') { renderHome(); updateSubtitle(); }
   else if (currentPage==='teacher') { updateSubtitle(); renderTeacherPage(); }
-});
+}, e => console.warn("teachers:", e.message)));
 
-db.collection("results").onSnapshot(snap => {
+_listenersAdmin.push(() => db.collection("signupRequests").onSnapshot(snap => {
+  pendingRequests = snap.docs.map(d => ({ id:d.id, ...d.data() }));
+  updateApproveBtn();
+  if (currentPage==='home') renderHome();
+  else if (currentPage==='teacher') renderTeacherPage();
+}, e => console.warn("signupRequests:", e.message)));
+
+_listenersStaff.push(() => db.collection("results").onSnapshot(snap => {
   allResults = {};
   snap.docs.forEach(d => { allResults[d.id] = d.data(); });
   if (currentPage==='studentResult') renderStudentResultPage();
   else if (currentPage==='merit') renderMeritPage();
-});
+}, e => console.warn("results:", e.message)));
 
 // ============ SERVICE WORKER রেজিস্ট্রেশন (PWA ইনস্টল সাপোর্ট) ============
 // sw.js একই ফোল্ডারে থাকতে হবে। file:// দিয়ে সরাসরি খুললে সাধারণত এটা কাজ করবে না
