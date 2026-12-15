@@ -858,7 +858,10 @@ function rejectRequest(uid) {
 function attemptGuestLogin() {
   const errEl = document.getElementById("loginError");
   errEl.textContent = "";
-  firebase.auth().signInAnonymously().catch(() => { errEl.textContent = "অতিথি হিসেবে ঢুকতে সমস্যা হয়েছে।"; });
+  firebase.auth().signInAnonymously().catch(err => {
+    const c = (err && err.code) || "";
+    errEl.textContent = c === "auth/operation-not-allowed" ? "Firebase-এ Anonymous লগইন চালু করা নেই। (" + c + ")" : "অতিথি হিসেবে ঢুকতে সমস্যা হয়েছে।" + (c ? " (" + c + ")" : "");
+  });
 }
 function showAppAfterLogin() {
   document.body.classList.remove('no-auth');
@@ -894,6 +897,22 @@ function toggleLoginPwVisibility() {
   const inp = document.getElementById("loginPasswordInput");
   inp.type = inp.type === "password" ? "text" : "password";
 }
+function authPersistence(remember) {
+  // আসল Firebase SDK-তে এটা firebase.auth.Auth.Persistence; পুরোনো নামও ধরা হলো যাতে কোথাও ভাঙে না
+  const P = (firebase.auth.Auth && firebase.auth.Auth.Persistence) || firebase.auth.Persistence || {};
+  return remember ? (P.LOCAL || 'local') : (P.SESSION || 'session');
+}
+function loginErrorText(err) {
+  const c = (err && err.code) ? err.code : "";
+  if (c === "auth/operation-not-allowed") return "Firebase-এ Email/Password লগইন চালু করা নেই। (" + c + ")";
+  if (c === "auth/network-request-failed") return "ইন্টারনেট সংযোগে সমস্যা। সংযোগ দেখে আবার চেষ্টা করুন।";
+  if (c === "auth/too-many-requests") return "অনেকবার ভুল চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন, অথবা \"পাসওয়ার্ড ভুলে গেছেন?\" চাপুন।";
+  if (c === "auth/user-disabled") return "এই অ্যাকাউন্টটি বন্ধ করা আছে।";
+  if (c === "auth/invalid-email") return "ইমেইলটি সঠিক নয়।";
+  if (c === "auth/invalid-credential" || c === "auth/wrong-password" || c === "auth/invalid-login-credentials" || c === "auth/user-not-found")
+    return "❌ পাসওয়ার্ড ভুল হয়েছে, অথবা এই ইমেইলে কোনো অ্যাকাউন্ট নেই। আবার চেষ্টা করুন।";
+  return "লগইন করা যায়নি। (" + (c || (err && err.message) || "অজানা সমস্যা") + ")";
+}
 function attemptLogin() {
   const uname = document.getElementById("loginUsername").value.trim();
   const pw = document.getElementById("loginPasswordInput").value;
@@ -907,19 +926,15 @@ function attemptLogin() {
   btn.disabled = true;
   const email = uname.toLowerCase();
   // "আমাকে মনে রাখুন" টিক না থাকলে ব্রাউজার/ট্যাব বন্ধ করলেই লগআউট হয়ে যাবে (SESSION),
-  // টিক থাকলে পরের বার খুললেও লগইন থেকে যাবে (LOCAL) — এটাই ডিফল্ট আচরণ।
-  const persistence = remember
-    ? firebase.auth.Persistence.LOCAL
-    : firebase.auth.Persistence.SESSION;
-  firebase.auth().setPersistence(persistence)
-    .then(() => firebase.auth().signInWithEmailAndPassword(email, pw))
-    .then(cred => { if (!authRole && cred && cred.user) loadAndApplyRole(cred.user); })
-    .catch(err => {
-      const c = (err && err.code) ? err.code : "";
-      errEl.textContent = c === "auth/operation-not-allowed" ? "Firebase-এ Email/Password লগইন চালু করা নেই। (" + c + ")"
-        : c === "auth/network-request-failed" ? "ইন্টারনেট সংযোগে সমস্যা। (" + c + ")"
-        : "ইমেইল বা পাসওয়ার্ড ভুল।" + (c ? " (" + c + ")" : "");
-    })
+  // টিক থাকলে পরের বার খুললেও লগইন থেকে যাবে (LOCAL)।
+  let chain;
+  try {
+    chain = firebase.auth().setPersistence(authPersistence(remember))
+      .then(() => firebase.auth().signInWithEmailAndPassword(email, pw))
+      .then(cred => { if (!authRole && cred && cred.user) loadAndApplyRole(cred.user); });
+  } catch (e) { chain = Promise.reject(e); }
+  chain
+    .catch(err => { errEl.textContent = loginErrorText(err); })
     .finally(() => { btn.disabled = false; });
 }
 function openForgotPasswordInfo(prefillEmail) {

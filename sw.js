@@ -1,65 +1,80 @@
-// ============ SERVICE WORKER (জেনারিক — যেকোনো স্কুলের জন্য ব্যবহারযোগ্য) ============
-// নতুন আপডেট দিলে শুধু এই ভার্সন নম্বরটা বাড়িয়ে দিলেই পুরনো ক্যাশ বাদ দিয়ে নতুন করে
-// সব ফাইল আবার ক্যাশ হবে। ভার্সন না বাড়ালে ইউজার পুরনো ক্যাশড কপি দেখতে পারে।
-const CACHE_VERSION = "v1";
-const CACHE_NAME = "school-app-cache-" + CACHE_VERSION;
+/* ============================================================
+   sw.js — Service Worker (অ্যাপ ইনস্টল ও অফলাইন ক্যাশের ফাইল)
+   ------------------------------------------------------------
+   ⚠️ index.html বা অন্য কোনো ফাইল আপডেট করলে নিচের CACHE_VERSION-এর
+      সংখ্যাটা এক বাড়িয়ে দিন (v1 → v2 → v3 ...)। না বাড়ালে ফোনে
+      পুরোনো ভার্সনই দেখাতে পারে।
+   ============================================================ */
+const CACHE_VERSION = "v3";
+const CACHE_NAME = "school-app-" + CACHE_VERSION;
 
-// অ্যাপ-শেল (অফলাইনেও যেন অন্তত পেজটা খোলে, তার জন্য মিনিমাম ফাইলগুলো)
+// অ্যাপের নিজের ফাইল — প্রথমবার খুললেই ক্যাশে রাখা হয়
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.json",
   "./icon-192.png",
-  "./icon-512.png"
+  "./icon-512.png",
+  "./icon-maskable-512.png"
 ];
 
-self.addEventListener("install", (event) => {
+// এই সাইটগুলোর স্ক্রিপ্ট/ফন্ট/ছবি ক্যাশে রাখা হবে (অফলাইনে অ্যাপ খুলতে সাহায্য করে)
+const CACHEABLE_HOSTS = [
+  "www.gstatic.com",
+  "cdn.jsdelivr.net",
+  "cdnjs.cloudflare.com",
+  "fonts.googleapis.com",
+  "fonts.gstatic.com",
+  "i.ibb.co"
+];
+
+self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_SHELL))
-      .catch((err) => console.warn("SW install cache error:", err))
+      .then(cache => Promise.all(APP_SHELL.map(url => cache.add(url).catch(() => {}))))
+      .then(() => self.skipWaiting())
   );
-  self.skipWaiting();
 });
 
-self.addEventListener("activate", (event) => {
+self.addEventListener("activate", event => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
-      )
-    )
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(k => k.startsWith("school-app-") && k !== CACHE_NAME).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
-self.addEventListener("fetch", (event) => {
+self.addEventListener("fetch", event => {
   const req = event.request;
-
-  // শুধু GET রিকোয়েস্ট হ্যান্ডেল করবো
   if (req.method !== "GET") return;
-
   const url = new URL(req.url);
 
-  // ভিন্ন origin-এর রিকোয়েস্ট (Firebase/Firestore, EmailJS, ImgBB API ইত্যাদি)
-  // ক্যাশ করবো না — সরাসরি নেটওয়ার্কে যেতে দেব, নাহলে লাইভ ডাটা আপডেট আটকে যাবে।
-  if (url.origin !== self.location.origin) return;
+  // Firestore, Firebase Auth, ImgBB API, EmailJS — এগুলো কখনো ক্যাশ হবে না (সবসময় সরাসরি নেটওয়ার্ক)
+  const sameOrigin = url.origin === self.location.origin;
+  if (!sameOrigin && !CACHEABLE_HOSTS.includes(url.hostname)) return;
 
-  // Same-origin ফাইলের জন্য: আগে ক্যাশ থেকে সাথে সাথে দেখাও, একই সাথে ব্যাকগ্রাউন্ডে
-  // নেটওয়ার্ক থেকে নতুন ভার্সন এনে ক্যাশ আপডেট করে রাখো (stale-while-revalidate)।
+  // পেজ নেভিগেশন: নেটওয়ার্ক আগে, না পেলে ক্যাশের index.html
+  if (req.mode === "navigate") {
+    event.respondWith(
+      fetch(req).then(res => {
+        const copy = res.clone();
+        caches.open(CACHE_NAME).then(c => c.put("./index.html", copy));
+        return res;
+      }).catch(() => caches.match("./index.html").then(r => r || caches.match("./")))
+    );
+    return;
+  }
+
+  // বাকি সব: stale-while-revalidate (ক্যাশ থেকে সাথে সাথে দেখায়, পেছনে নতুন কপি এনে রাখে)
   event.respondWith(
-    caches.match(req).then((cachedRes) => {
-      const networkFetch = fetch(req)
-        .then((networkRes) => {
-          if (networkRes && networkRes.status === 200) {
-            const resClone = networkRes.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, resClone));
-          }
-          return networkRes;
-        })
-        .catch(() => cachedRes); // অফলাইন হলে ক্যাশড কপি দেখাও
-
-      return cachedRes || networkFetch;
-    })
+    caches.open(CACHE_NAME).then(cache =>
+      cache.match(req).then(cached => {
+        const fetching = fetch(req).then(res => {
+          if (res && (res.status === 200 || res.type === "opaque")) cache.put(req, res.clone());
+          return res;
+        }).catch(() => cached);
+        return cached || fetching;
+      })
+    )
   );
 });
